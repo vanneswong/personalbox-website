@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST API 参考 — 物品、分类、统计与导出 · 物品盒</title>
+<meta name="description" content="物品盒 PersonalBox REST API 文档：登录与会话、物品增删改查、分类管理、资产统计、图片上传、CSV 导出与健康检查，含 curl 示例与字段约束。">
+<meta name="keywords" content="PersonalBox API,物品管理 API,REST API,自托管 API,curl 示例,JSON API">
+<meta name="author" content="PersonalBox">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://personalbox.vercel.app/api">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("pb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="物品盒 · PersonalBox">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="REST API 参考 · 物品盒 PersonalBox">
+<meta property="og:description" content="登录、物品、分类、统计、图片与导出的完整 REST API，含字段约束与 curl 示例。">
+<meta property="og:url" content="https://personalbox.vercel.app/api">
+<meta property="og:image" content="https://personalbox.vercel.app/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="物品盒 PersonalBox API 参考">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="REST API 参考 · 物品盒 PersonalBox">
+<meta name="twitter:description" content="物品、分类、统计、图片与导出的 REST API，含 curl 示例。">
+<meta name="twitter:image" content="https://personalbox.vercel.app/assets/img/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://personalbox.vercel.app/#org",
+      "name": "PersonalBox",
+      "url": "https://personalbox.vercel.app/",
+      "logo": "https://personalbox.vercel.app/assets/img/logo.svg"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://personalbox.vercel.app/" },
+        { "@type": "ListItem", "position": 2, "name": "API", "item": "https://personalbox.vercel.app/api" }
+      ]
+    },
+    {
+      "@type": "APIReference",
+      "@id": "https://personalbox.vercel.app/api#reference",
+      "name": "物品盒 PersonalBox REST API",
+      "description": "物品盒的 JSON REST API：会话认证、物品 CRUD、分类 CRUD、资产统计、图片上传、CSV 导出与健康检查。",
+      "url": "https://personalbox.vercel.app/api",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-11-28",
+      "author": { "@id": "https://personalbox.vercel.app/#org" },
+      "publisher": { "@id": "https://personalbox.vercel.app/#org" },
+      "isPartOf": { "@id": "https://personalbox.vercel.app/#app" },
+      "about": { "@id": "https://personalbox.vercel.app/#app" },
+      "programmingModel": "REST",
+      "targetPlatform": "Self-hosted Linux / Docker"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+      <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="/features">功能</a>
+      <a href="/deploy">部署</a>
+      <a href="/tech">技术</a>
+      <a href="/api" aria-current="page">API</a>
+      <a href="/faq">常见问题</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" data-theme-btn type="button" aria-label="切换深浅色">
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/deploy">开始部署</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="打开导航菜单">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span aria-current="page">API</span>
+      </nav>
+      <span class="eyebrow">开发者文档</span>
+      <h1>REST API 参考</h1>
+      <p class="lede">物品盒的全部界面能力都通过 JSON API 提供。你可以用它写脚本批量录入、接入自动化，或做一个自己的客户端。</p>
+      <div class="page-meta">
+        <span>基础地址 <b><code>http://服务器IP:8080</code></b></span>
+        <span>格式 <b>JSON / UTF-8</b></span>
+        <span>认证 <b>Cookie 会话</b></span>
+        <span>更新于 <b><time datetime="2026-11-28">2026-11-28</time></b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="doc-layout">
+        <aside class="toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <a href="#auth">认证</a>
+          <a href="#conventions">约定与错误</a>
+          <a href="#items">物品</a>
+          <a href="#categories">分类</a>
+          <a href="#stats">统计</a>
+          <a href="#photos">图片</a>
+          <a href="#export">导出 CSV</a>
+          <a href="#health">健康检查</a>
+          <a href="#fields">字段约束</a>
+          <a href="#examples">调用示例</a>
+        </aside>
+
+        <div class="doc-body">
+
+          <section id="auth">
+            <h2>认证：一个密码，一个 Cookie</h2>
+            <p>如果服务端设置了 <code>APP_PASSWORD</code>，除 <code>/api/health</code> 外的所有接口都需要登录。登录成功后服务端下发 <code>HttpOnly</code> 的 <code>pb_session</code> Cookie，有效期 30 天；之后的请求带上它即可。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="method get">GET</span></td><td><code>/api/session</code></td><td>查询是否需要登录、当前是否已登录（无需登录即可访问）</td></tr>
+                  <tr><td><span class="method post">POST</span></td><td><code>/api/login</code></td><td>提交 <code>{"password":"..."}</code>，成功返回 <code>{"ok":true}</code> 并设置 Cookie</td></tr>
+                  <tr><td><span class="method post">POST</span></td><td><code>/api/logout</code></td><td>清除会话 Cookie</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code mt-m">
+              <div class="code-head"><span>登录并保存 Cookie</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>curl -c cookies.txt -X POST http://box.home.lan:8080/api/login \
+  -H <span class="s">'Content-Type: application/json'</span> \
+  -d <span class="s">'{"password":"你的密码"}'</span>
+
+<span class="c"># {"ok":true}</span>
+
+curl -b cookies.txt http://box.home.lan:8080/api/session
+<span class="c"># {"auth_required":true,"logged_in":true}</span></code></pre>
+            </div>
+            <div class="callout mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>
+              <div>未登录访问受保护接口会返回 <code>401</code> 与 <code>{"error":"请先登录"}</code>。登录请求固定延迟约 300ms，用于降低暴力尝试速度。</div>
+            </div>
+          </section>
+
+          <section id="conventions">
+            <h2>约定与错误</h2>
+            <ul>
+              <li>请求与响应均为 JSON（图片上传除外），编码 UTF-8。</li>
+              <li>金额字段 <code>price</code> 以「元」为单位的浮点数返回；数据库内部存储为整数「分」。</li>
+              <li>日期字段为 <code>YYYY-MM-DD</code>，无效日期会被清空。</li>
+              <li>时间戳 <code>created_at</code> / <code>updated_at</code> 为 UTC 的 RFC 3339 字符串。</li>
+              <li>列表接口返回数组，空结果为 <code>[]</code>。</li>
+            </ul>
+            <div class="table-wrap mt-m">
+              <table>
+                <thead><tr><th>状态码</th><th>含义</th><th>响应</th></tr></thead>
+                <tbody>
+                  <tr><td>200</td><td>成功</td><td>资源或 <code>{"ok":true}</code></td></tr>
+                  <tr><td>400</td><td>请求格式错误 / 字段不合法</td><td><code>{"error":"名称不能为空"}</code></td></tr>
+                  <tr><td>401</td><td>未登录或密码错误</td><td><code>{"error":"请先登录"}</code></td></tr>
+                  <tr><td>404</td><td>物品或分类不存在</td><td><code>{"error":"物品不存在"}</code></td></tr>
+                  <tr><td>500</td><td>服务端错误</td><td><code>{"error":"…"}</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="items">
+            <h2>物品</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="method get">GET</span></td><td><code>/api/items</code></td><td>列表，支持搜索、筛选、排序</td></tr>
+                  <tr><td><span class="method post">POST</span></td><td><code>/api/items</code></td><td>新增物品，返回完整对象</td></tr>
+                  <tr><td><span class="method get">GET</span></td><td><code>/api/items/{id}</code></td><td>获取单个物品</td></tr>
+                  <tr><td><span class="method put">PUT</span></td><td><code>/api/items/{id}</code></td><td>整体更新物品</td></tr>
+                  <tr><td><span class="method delete">DELETE</span></td><td><code>/api/items/{id}</code></td><td>删除物品及其照片</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>查询参数</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>参数</th><th>说明</th><th>示例</th></tr></thead>
+                <tbody>
+                  <tr><td><code>q</code></td><td>关键词，匹配名称、品牌、型号、标签、备注、位置、序列号、分类名</td><td><code>露营</code></td></tr>
+                  <tr><td><code>category</code></td><td>分类 ID</td><td><code>1</code></td></tr>
+                  <tr><td><code>status</code></td><td><code>in_use</code> / <code>stored</code> / <code>lent</code> / <code>idle</code> / <code>sold</code> / <code>disposed</code></td><td><code>in_use</code></td></tr>
+                  <tr><td><code>warranty</code></td><td>设为 <code>soon</code> 时只返回 60 天内保修到期的物品</td><td><code>soon</code></td></tr>
+                  <tr><td><code>sort</code></td><td><code>updated</code>（默认）、<code>price_desc</code>、<code>price_asc</code>、<code>name</code>、<code>purchase_desc</code></td><td><code>price_desc</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>响应示例</h3>
+            <div class="code">
+              <div class="code-head"><span>GET /api/items/12</span></div>
+<pre><code>{
+  "id": 12,
+  "name": "MacBook Pro 14",
+  "category_id": 1,
+  "category_name": "数码电子",
+  "category_icon": "💻",
+  "brand": "Apple",
+  "model": "M3 Pro · 18G",
+  "quantity": 1,
+  "price": 15999,
+  "purchase_date": "2024-03-15",
+  "warranty_until": "2026-11-20",
+  "location": "书房桌面",
+  "serial": "C02XYZ123",
+  "tags": "办公, 苹果",
+  "note": "附 96W 充电器",
+  "photo": "3f2a9c0b7d1e4f58a6b3c2d1e0f9a8b7.jpg",
+  "status": "in_use",
+  "created_at": "2026-10-29T03:20:11Z",
+  "updated_at": "2026-10-29T03:20:11Z"
+}</code></pre>
+            </div>
+            <h3>新增与更新</h3>
+            <p><code>POST /api/items</code> 接受与上面相同的字段（<code>id</code>、<code>category_name</code>、<code>category_icon</code>、时间戳会被忽略）。<code>PUT</code> 为整体更新：未提交的字段会按空值处理，建议先读取再修改。</p>
+            <div class="code">
+              <div class="code-head"><span>POST /api/items</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>curl -b cookies.txt -X POST http://box.home.lan:8080/api/items \
+  -H <span class="s">'Content-Type: application/json'</span> \
+  -d <span class="s">'{
+    "name": "Zojirushi 真空保温杯",
+    "category_id": 1,
+    "brand": "象印",
+    "model": "SM-SF48",
+    "quantity": 1,
+    "price": 259,
+    "purchase_date": "2024-11-02",
+    "warranty_until": "2025-11-02",
+    "location": "厨房橱柜",
+    "tags": "日用品, 保温",
+    "status": "in_use"
+  }'</span></code></pre>
+            </div>
+            <p class="mt-m">更新示例：<code>PUT /api/items/12</code>，请求体为完整物品对象。成功返回更新后的对象；分类不存在会返回 400「所选分类不存在」。</p>
+          </section>
+
+          <section id="categories">
+            <h2>分类</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="method get">GET</span></td><td><code>/api/categories</code></td><td>全部分类，按 <code>sort</code> 升序，带物品计数</td></tr>
+                  <tr><td><span class="method post">POST</span></td><td><code>/api/categories</code></td><td>新建分类，返回带 <code>id</code> 的对象</td></tr>
+                  <tr><td><span class="method put">PUT</span></td><td><code>/api/categories/{id}</code></td><td>更新名称、图标、颜色、排序</td></tr>
+                  <tr><td><span class="method delete">DELETE</span></td><td><code>/api/categories/{id}</code></td><td>删除分类；物品变为未分类，不会被删除</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code mt-m">
+              <div class="code-head"><span>GET /api/categories</span></div>
+<pre><code>[
+  { "id": 1, "name": "数码电子", "icon": "💻", "color": "#4f46e5", "sort": 0, "count": 5 },
+  { "id": 2, "name": "家居家电", "icon": "🛋️", "color": "#0891b2", "sort": 1, "count": 3 }
+]</code></pre>
+            </div>
+            <p class="mt-m">名称最长 30 字且唯一；图标最长 8 个字符，留空默认为 📦；颜色必须是 <code>#rrggbb</code> 形式，否则回退为 <code>#64748b</code>。</p>
+          </section>
+
+          <section id="stats">
+            <h2>统计</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="method get">GET</span></td><td><code>/api/stats</code></td><td>物品总数、资产总值、分类数、保修到期数与状态分布</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code mt-m">
+              <div class="code-head"><span>GET /api/stats</span></div>
+<pre><code>{
+  "total_items": 13,
+  "total_value": 35197,
+  "category_count": 8,
+  "warranty_soon": 3,
+  "by_status": {
+    "in_use": 11,
+    "stored": 1,
+    "idle": 1
+  }
+}</code></pre>
+            </div>
+            <p class="mt-m"><code>total_value</code> 为 <code>单价 × 数量</code> 的汇总；<code>warranty_soon</code> 的窗口为 60 天，并排除已出售 / 已丢弃的物品。</p>
+          </section>
+
+          <section id="photos">
+            <h2>图片</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="method post">POST</span></td><td><code>/api/photos</code></td><td><code>multipart/form-data</code>，字段名 <code>file</code></td></tr>
+                  <tr><td><span class="method get">GET</span></td><td><code>/uploads/{name}</code></td><td>读取已上传图片（需登录）</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code mt-m">
+              <div class="code-head"><span>上传图片</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>curl -b cookies.txt -X POST http://box.home.lan:8080/api/photos \
+  -F <span class="s">file=@photo.jpg</span>
+
+<span class="c"># {"file":"3f2a9c0b…f9a8b7.jpg"}</span></code></pre>
+            </div>
+            <p class="mt-m">返回的文件名填入物品的 <code>photo</code> 字段即可关联。只接受 JPG / PNG / WebP / GIF，大小不超过 8 MB；服务端按文件头识别类型，文件名随机生成。</p>
+          </section>
+
+          <section id="export">
+            <h2>导出 CSV</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="method get">GET</span></td><td><code>/api/export.csv</code></td><td>下载全部物品，UTF-8 BOM，文件名 <code>personalbox-YYYYMMDD.csv</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-m">列顺序：名称、分类、品牌、型号、数量、单价、购入日期、保修至、存放位置、序列号、标签、状态、备注。照片不包含在 CSV 中。</p>
+            <div class="code mt-s">
+              <div class="code-head"><span>下载</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>curl -b cookies.txt -OJ \
+  http://box.home.lan:8080/api/export.csv</code></pre>
+            </div>
+          </section>
+
+          <section id="health">
+            <h2>健康检查</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="method get">GET</span></td><td><code>/api/health</code></td><td>无需登录，返回 <code>{"status":"ok"}</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-m">Docker 镜像已内置健康检查：每 30 秒访问一次，超时 3 秒，连续失败 3 次标记为 unhealthy。</p>
+          </section>
+
+          <section id="fields">
+            <h2>字段约束</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>字段</th><th>约束</th></tr></thead>
+                <tbody>
+                  <tr><td><code>name</code></td><td>必填，去除首尾空格，超过 120 字截断</td></tr>
+                  <tr><td><code>quantity</code></td><td>小于 1 时自动设为 1</td></tr>
+                  <tr><td><code>price</code></td><td>负数归零；以分存储</td></tr>
+                  <tr><td><code>status</code></td><td>六种枚举之一，非法值回退为 <code>in_use</code></td></tr>
+                  <tr><td><code>category_id</code></td><td>必须存在；<code>≤0</code> 视为空</td></tr>
+                  <tr><td><code>purchase_date</code> / <code>warranty_until</code></td><td>须为 <code>YYYY-MM-DD</code>，否则清空</td></tr>
+                  <tr><td><code>brand</code> / <code>model</code> / <code>location</code></td><td>最长 80 字</td></tr>
+                  <tr><td><code>serial</code></td><td>最长 120 字</td></tr>
+                  <tr><td><code>tags</code></td><td>最长 200 字，建议逗号分隔</td></tr>
+                  <tr><td><code>note</code></td><td>最长 2000 字</td></tr>
+                  <tr><td><code>photo</code></td><td>最长 200 字，通常为上传接口返回的文件名</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="examples">
+            <h2>调用示例</h2>
+            <h3>JavaScript（浏览器 / Node 18+）</h3>
+            <div class="code">
+              <div class="code-head"><span>fetch</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>const base = <span class="s">"http://box.home.lan:8080"</span>;
+
+await fetch(base + <span class="s">"/api/login"</span>, {
+  method: <span class="s">"POST"</span>,
+  credentials: <span class="s">"include"</span>,
+  headers: { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> },
+  body: JSON.stringify({ password: process.env.BOX_PASSWORD })
+});
+
+const res = await fetch(base + <span class="s">"/api/items?q=露营&amp;warranty=soon"</span>, {
+  credentials: <span class="s">"include"</span>
+});
+console.log(await res.json());</code></pre>
+            </div>
+            <h3>Python（requests）</h3>
+            <div class="code">
+              <div class="code-head"><span>requests</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>import os, requests
+
+base = <span class="s">"http://box.home.lan:8080"</span>
+s = requests.Session()
+s.post(base + <span class="s">"/api/login"</span>, json={<span class="s">"password"</span>: os.environ[<span class="s">"BOX_PASSWORD"</span>]}).raise_for_status()
+
+stats = s.get(base + <span class="s">"/api/stats"</span>).json()
+print(stats[<span class="s">"total_items"</span>], stats[<span class="s">"total_value"</span>])</code></pre>
+            </div>
+            <div class="callout mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>
+              <div>没有速率限制，也没有 API Key。它默认只服务少数设备；如果要暴露到公网，请放在反向代理与 HTTPS 之后，并设置强密码。</div>
+            </div>
+            <p class="mt-m"><a class="link-arrow" href="/tech#security">了解会话与安全实现 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap">
+      <h2>想先有个可以调用的实例？</h2>
+      <p>部署只需要 Docker，五分钟就能拿到上面这些接口。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="/deploy">部署指南 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="/faq">常见问题</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+          <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+        </a>
+        <p>轻量的个人物品资产管理。Go + SQLite 单文件，自托管在家里的服务器、NAS 或树莓派上。</p>
+        <div class="footer-badges"><span class="tag">Go 1.24</span><span class="tag">SQLite</span><span class="tag">MIT</span></div>
+      </div>
+      <div class="footer-col">
+        <h3>产品</h3>
+        <a href="/features">功能一览</a>
+        <a href="/features#search">搜索与筛选</a>
+        <a href="/features#warranty">保修提醒</a>
+        <a href="/api">API 参考</a>
+      </div>
+      <div class="footer-col">
+        <h3>部署</h3>
+        <a href="/deploy">快速开始</a>
+        <a href="/deploy#compose">Docker Compose</a>
+        <a href="/deploy#backup">备份与恢复</a>
+        <a href="/faq">常见问题</a>
+      </div>
+      <div class="footer-col">
+        <h3>资源</h3>
+        <a href="https://hub.docker.com/r/fangxu8092/personalbox" target="_blank" rel="noopener">Docker Hub</a>
+        <a href="/tech">技术架构</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/sitemap.xml">站点地图</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> PersonalBox · 以 MIT 许可证开源</span>
+      <span>Go + SQLite 构建 · 内容更新于 <time datetime="2026-11-28">2026-11-28</time></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

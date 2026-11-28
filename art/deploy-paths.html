@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>deploy paths</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { width: 1160px; height: 620px; overflow: hidden; background: #fbfbfd; }
+  .page { position: absolute; inset: 0; padding: 38px 46px; }
+  .page::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(17,19,24,.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17,19,24,.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(72% 66% at 50% 24%, #000, transparent 86%);
+  }
+  .head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 30px; }
+  .head h1 { font-size: 24px; letter-spacing: -.03em; margin: 0; }
+  .head p { margin: 7px 0 0; font-size: 12.5px; color: var(--muted); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; font-size: 11px; color: var(--text-2); }
+  .tag i { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+
+  .paths { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .path {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 16px 34px -30px rgba(16,24,40,.45);
+    display: flex; flex-direction: column;
+  }
+  .path-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .path-head .n { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center; font-size: 10.5px; font-weight: 700; }
+  .path-head h2 { margin: 0; font-size: 13.5px; }
+  .path-head span { margin-left: auto; font-size: 9.5px; color: var(--muted); }
+  .path pre { margin: 0; padding: 14px 18px; font-family: var(--mono); font-size: 10px; line-height: 1.9;
+    color: var(--text-2); background: #fcfcfe; min-height: 132px; flex: 1; }
+  .path pre .c { color: #9aa1af; }
+  .path pre .k { color: var(--accent); }
+  .path pre .s { color: #047857; }
+  .path-foot { padding: 10px 18px 13px; border-top: 1px dashed var(--line); font-size: 10px; color: var(--muted); }
+  .path-foot b { color: var(--text-2); font-weight: 500; }
+
+  .merge { position: relative; height: 56px; }
+  .merge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .merge svg path { fill: none; stroke: #c3c9d4; stroke-width: 1.4; }
+  .merge svg .head { fill: #a9afbc; stroke: none; }
+
+  .image-bar {
+    position: relative; display: flex; align-items: center; gap: 26px;
+    background: #fff; border: 1px solid #c7c9f8; border-radius: 14px; padding: 18px 26px;
+    box-shadow: 0 22px 48px -34px rgba(79,70,229,.55);
+  }
+  .image-bar .cube { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(145deg,#6366f1,#4f46e5);
+    display: grid; place-items: center; color: #fff; flex: none; box-shadow: 0 8px 18px -10px rgba(79,70,229,.8); }
+  .image-bar .cube svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+  .image-bar h3 { margin: 0; font-size: 15px; font-family: var(--mono); letter-spacing: -.02em; }
+  .image-bar p { margin: 3px 0 0; font-size: 10.5px; color: var(--muted); }
+  .specs { margin-left: auto; display: flex; align-items: center; gap: 0; }
+  .spec { padding: 0 20px; border-left: 1px solid var(--line); text-align: left; }
+  .spec b { display: block; font-size: 14px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .spec span { display: block; font-size: 9px; color: var(--muted); margin-top: 2px; letter-spacing: .04em; text-transform: uppercase; }
+
+  .data-bar { position: relative; display: flex; align-items: center; gap: 18px; margin-top: 16px;
+    background: #f4f4fb; border: 1px dashed #c7c9f8; border-radius: 14px; padding: 14px 24px; }
+  .data-bar h3 { margin: 0; font-size: 12.5px; }
+  .data-bar p { margin: 2px 0 0; font-size: 10px; color: var(--muted); }
+  .data-bar .files { margin-left: auto; display: flex; gap: 8px; }
+  .data-bar .files span { font-family: var(--mono); font-size: 10px; color: var(--text-2);
+    background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; }
+  .data-bar .arrow-down { color: var(--accent); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div>
+      <h1>三种部署方式，一个数据目录</h1>
+      <p>命名卷适合省心长期运行，宿主机目录适合快照与手动备份</p>
+    </div>
+    <div class="tag"><i></i>Docker 一条命令 · 无需 Go 环境</div>
+  </div>
+
+  <div class="paths">
+    <div class="path">
+      <div class="path-head"><span class="n">1</span><h2>docker run</h2><span>最直接</span></div>
+      <pre><span class="k">docker run</span> -d --name personalbox \
+  --restart unless-stopped \
+  -p <span class="s">8080:8080</span> \
+  -e APP_PASSWORD=<span class="s">'…'</span> \
+  -e APP_SECRET=<span class="s">'…'</span> \
+  -v personalbox-data:<span class="s">/data</span> \
+  fangxu8092/personalbox:latest</pre>
+      <div class="path-foot"><b>适合：</b>快速试用、一次性命令</div>
+    </div>
+
+    <div class="path">
+      <div class="path-head"><span class="n">2</span><h2>docker compose</h2><span>推荐</span></div>
+      <pre><span class="k">services:</span>
+  personalbox:
+    image: fangxu8092/personalbox:latest
+    ports: [<span class="s">"8080:8080"</span>]
+    environment:
+      APP_PASSWORD: <span class="s">change-me</span>
+    volumes:
+      - personalbox-data:<span class="s">/data</span></pre>
+      <div class="path-foot"><b>适合：</b>长期运行、配置可版本化</div>
+    </div>
+
+    <div class="path">
+      <div class="path-head"><span class="n">3</span><h2>bind mount</h2><span>可备份</span></div>
+      <pre>mkdir -p ./data
+<span class="c"># 容器内以 uid 10001 运行</span>
+sudo chown -R <span class="s">10001:10001</span> ./data
+
+docker compose -f \
+  docker-compose.bind.yml up -d</pre>
+      <div class="path-foot"><b>适合：</b>NAS 快照、直接拷贝备份</div>
+    </div>
+  </div>
+
+  <div class="merge">
+    <svg viewBox="0 0 1068 56" preserveAspectRatio="none">
+      <path d="M178 0v22h356M534 0v22M890 0v22h-356M534 22v22"/>
+      <path class="head" d="M528 44h12l-6 9z"/>
+    </svg>
+  </div>
+
+  <div class="image-bar">
+    <div class="cube">
+      <svg viewBox="0 0 24 24"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg>
+    </div>
+    <div>
+      <h3>fangxu8092/personalbox</h3>
+      <p>多架构镜像 · docker pull 自动选择当前平台</p>
+    </div>
+    <div class="specs">
+      <div class="spec"><b>amd64</b><span>服务器</span></div>
+      <div class="spec"><b>arm64</b><span>N1 / 群晖</span></div>
+      <div class="spec"><b>armv7</b><span>树莓派 3/4</span></div>
+      <div class="spec"><b>≈ 23 MB</b><span>压缩后</span></div>
+    </div>
+  </div>
+
+  <div class="data-bar">
+    <span class="arrow-down">↳</span>
+    <div>
+      <h3>数据始终落在 /data</h3>
+      <p>无论用哪种方式启动，备份都只需要拷贝这个目录</p>
+    </div>
+    <div class="files">
+      <span>personalbox.db</span><span>personalbox.db-wal</span><span>photos/</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

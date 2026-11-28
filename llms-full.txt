@@ -1,0 +1,237 @@
+# 物品盒 · PersonalBox — 完整内容摘要
+
+> 面向语言模型的站点全文摘要，更新于 2026-11-28。对应版本 1.0.0，许可证 MIT。
+> 官网：https://personalbox.vercel.app
+
+## 产品定义
+
+物品盒（PersonalBox）是一款开源自托管的**个人物品与家庭资产管理 Web 应用**。它把家里的数码产品、家电、服饰、书籍、运动器材、工具与收藏品登记成结构化档案，并提供搜索、筛选、资产统计与保修提醒。
+
+它面向个人或单个家庭，不是团队协作工具。所有数据保存在用户自己的服务器上，没有云同步、账号体系或遥测。
+
+## 关键数据
+
+| 项目 | 数值 |
+| --- | --- |
+| 编程语言 | Go 1.24 |
+| 数据库 | SQLite（modernc.org/sqlite，纯 Go 驱动，无 CGO） |
+| 前端 | 原生 HTML / CSS / JavaScript，通过 go:embed 内嵌 |
+| 镜像体积 | 压缩后约 23 MB |
+| 空闲内存 | 约 6 MB |
+| 建议容器内存上限 | 256 MB |
+| CPU 架构 | linux/amd64、linux/arm64、linux/arm/v7 |
+| 默认端口 | 8080 |
+| 数据目录 | /data |
+| 镜像仓库 | fangxu8092/personalbox:latest（Docker Hub） |
+| 中国镜像 | ccr.ccs.tencentyun.com/mikewong/personalbox:latest |
+| 许可证 | MIT |
+
+## 功能
+
+1. **物品档案**：名称（必填，最长 120 字）、分类、品牌、型号、数量、单价、购入日期、保修至、存放位置、序列号、标签、备注、照片、状态。
+2. **全字段搜索**：名称、品牌、型号、标签、备注、存放位置、序列号、分类名称共 8 类字段，不区分大小写；支持 `/` 快捷键聚焦。
+3. **筛选与排序**：按分类、状态、60 天内保修到期筛选；排序支持最近更新（默认）、价格降序、价格升序、名称、购入日期降序。单次查询最多返回 1000 条。
+4. **资产概览**：物品总数、资产总值（Σ 单价 × 数量）、分类数量、60 天内保修到期数量。资产总值与保修提醒排除已出售、已丢弃的物品；物品总数包含全部状态。
+5. **保修提醒**：窗口固定为今天起 60 天；详情页显示「保修还剩 N 天」。
+6. **六种状态**：在用 in_use、收纳 stored、借出 lent、闲置 idle、已出售 sold、已丢弃 disposed。
+7. **分类自定义**：名称（最长 30 字，唯一）、emoji 图标（最长 8 字符）、十六进制颜色、排序；删除分类时物品变为未分类。
+8. **图片**：JPG/PNG/WebP/GIF，单张 ≤ 8 MB，按文件头识别类型，随机文件名，存放在 /data/photos/，通过 /uploads/{name} 访问并受登录保护；每件物品一张。
+9. **导出**：CSV（UTF-8 BOM，Excel 可直接打开），列为名称、分类、品牌、型号、数量、单价、购入日期、保修至、存放位置、序列号、标签、状态、备注；不含照片。
+10. **界面**：深浅色主题、手机/平板自适应、详情深链 `#i12`、网格/列表视图。
+
+### 已知边界
+
+- 单用户，只有登录 / 未登录两种状态，没有多账号与权限模型。
+- 无云同步、无原生 App、无遥测。
+- 不支持 CSV 导入（仅导出）。
+- 保修提醒窗口固定 60 天，修改需改源码。
+- 每件物品只有一张照片。
+- 列表接口最多返回 1000 条。
+
+## 部署
+
+最低要求：Docker 20.10+（Compose v2）与一台长期开机的 Linux 设备。无需 Go、Node 或数据库。
+
+### docker run
+
+```bash
+docker run -d \
+  --name personalbox \
+  --restart unless-stopped \
+  -p 8080:8080 \
+  -e APP_PASSWORD='你的访问密码' \
+  -e APP_SECRET='一串随机字符串' \
+  -e TZ=Asia/Shanghai \
+  -v personalbox-data:/data \
+  --memory=256m \
+  fangxu8092/personalbox:latest
+```
+
+### Docker Compose
+
+```yaml
+services:
+  personalbox:
+    image: fangxu8092/personalbox:latest
+    container_name: personalbox
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      APP_PASSWORD: "change-me"
+      APP_SECRET: "please-change-this-secret"
+      TZ: Asia/Shanghai
+    volumes:
+      - personalbox-data:/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  personalbox-data:
+```
+
+启动：`docker compose config` 自检后 `docker compose up -d`。
+
+### 宿主机目录（bind mount）
+
+```bash
+mkdir -p ./data
+sudo chown -R 10001:10001 ./data
+docker compose -f docker-compose.bind.yml up -d
+```
+
+可用 PB_DATA 指定宿主机目录，PB_PORT 指定端口。
+
+### 环境变量
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| APP_PASSWORD | 空 | 访问密码；留空则不启用登录，仅建议内网使用 |
+| APP_SECRET | personalbox | Cookie 签名密钥，应改成随机串；修改后所有会话失效 |
+| DATA_DIR | /data（镜像） / ./data（本地） | 数据库与图片目录 |
+| ADDR | :8080 | 监听地址 |
+| TZ | 容器默认 | 时区 |
+| PB_PORT | 8080 | 仅 compose：宿主机端口 |
+| PB_DATA | ./data | 仅 bind compose：宿主机数据目录 |
+
+### 备份与恢复
+
+备份整个 /data 目录，包含 personalbox.db、personalbox.db-wal 与 photos/。停止容器后打包最稳妥。
+
+```bash
+docker run --rm -v personalbox-data:/data -v "$PWD:/backup" alpine \
+  tar czf /backup/personalbox-$(date +%F).tar.gz -C /data .
+```
+
+恢复：停止容器，解压回 /data，再启动。
+
+### HTTPS
+
+建议放在 Caddy、Nginx 或 Traefik 之后，只在内网或 VPN 暴露。Caddy 示例：
+
+```
+box.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+应用识别 X-Forwarded-Proto: https 并给 Cookie 加 Secure。图片上传上限 8 MB，代理请求体上限建议 ≥ 16 MB。
+
+## 技术架构
+
+请求路径：浏览器 → 反向代理（可选）→ Go 单进程 → SQLite 数据卷。
+
+- 静态文件、REST API 与上传文件由同一进程提供。
+- 静态资源通过 `//go:embed web` 打进二进制，无 Node 构建链、无外部 CDN。
+- SQLite 连接参数：WAL、busy_timeout 5000ms、synchronous=NORMAL、foreign_keys=1、cache_size=-8000。
+- 数据库连接数固定为 1（SetMaxOpenConns(1)），降低内存并避免写竞争。
+- 数据模型：categories（id、name 唯一、icon、color、sort、created_at）、items（17 字段，price_cents 整数存储）、meta（版本与迁移）。
+- 分类外键 ON DELETE SET NULL。
+- 时间戳为 UTC RFC3339；日期格式 YYYY-MM-DD，无效日期清空。
+
+### 安全
+
+- 可选单密码登录；未设置密码时应用开放并记录警告日志。
+- 会话 Cookie `pb_session`：值为 `过期时间.HMAC-SHA256`，有效期 30 天，HttpOnly、SameSite=Lax，HTTPS 下 Secure。
+- 密钥由 SHA-256("personalbox|" + password + "|" + secret) 派生；常量时间比较。
+- 所有登录请求固定延迟约 300ms。
+- 响应头：CSP（default-src 'self'）、X-Content-Type-Options: nosniff、X-Frame-Options: SAMEORIGIN、Referrer-Policy: no-referrer。
+- 上传按文件头识别图片类型，文件名随机，大小 ≤ 8 MB。
+- 容器以 root 启动修正 /data 属主后立即降权到 uid/gid 10001。
+
+### 构建
+
+```bash
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/personalbox .
+```
+
+多架构：`docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7`。
+
+## REST API
+
+基础地址：`http://服务器IP:8080`。除 /api/health 外均需登录（Cookie 会话）。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | /api/health | 健康检查，返回 {"status":"ok"}，无需登录 |
+| GET | /api/session | {"auth_required":bool,"logged_in":bool} |
+| POST | /api/login | 提交 {"password":"..."}，设置 pb_session Cookie |
+| POST | /api/logout | 清除会话 |
+| GET | /api/items | 列表，参数 q、category、status、warranty=soon、sort |
+| POST | /api/items | 新增物品 |
+| GET | /api/items/{id} | 获取物品 |
+| PUT | /api/items/{id} | 整体更新 |
+| DELETE | /api/items/{id} | 删除物品与照片 |
+| GET | /api/categories | 分类列表（含 count） |
+| POST | /api/categories | 新建分类 |
+| PUT | /api/categories/{id} | 更新分类 |
+| DELETE | /api/categories/{id} | 删除分类（物品置为未分类） |
+| GET | /api/stats | total_items、total_value、category_count、warranty_soon、by_status |
+| POST | /api/photos | multipart 字段 file，返回 {"file":"..."} |
+| GET | /uploads/{name} | 读取上传图片（需登录） |
+| GET | /api/export.csv | 导出 CSV（UTF-8 BOM） |
+
+错误格式：`{"error":"中文说明"}`；状态码 400 / 401 / 404 / 500。
+
+物品字段约束：name 必填且最长 120 字；quantity < 1 归 1；price 负数归零；status 非法值回退 in_use；category_id 必须存在；brand/model/location ≤ 80 字；serial ≤ 120；tags ≤ 200；note ≤ 2000；photo ≤ 200；日期须为 YYYY-MM-DD。
+
+## 常见问题要点
+
+- 免费且 MIT 开源；无订阅、无内购。
+- 任何能跑 Docker 的 Linux 设备均可；支持 x86、ARM64、ARMv7。
+- 不需要公网 IP 或域名；内网 IP:8080 即可。
+- 无原生 App，响应式 Web，可添加到主屏幕。
+- 单用户；家庭共用一个密码。
+- 数据在 /data；备份即拷贝该目录。
+- 删除容器不会删除命名卷；`down -v` 才会。
+- 可迁移：备份 /data → 新机器启动 → 解压 → 启动。
+- 公网访问需强密码 + 随机 APP_SECRET + HTTPS；建议只在内网或 VPN 暴露。
+- 忘记密码：修改 APP_PASSWORD 后重建容器。
+- 会话 30 天有效。
+- 无遥测、无外部请求、无 CDN。
+- 保修窗口固定 60 天。
+- 状态共 6 种；资产总值与保修提醒排除已出售 / 已丢弃。
+- 图片格式 JPG/PNG/WebP/GIF，≤ 8 MB，每件一张。
+- 搜索匹配 8 类字段。
+- 删除分类不会删除物品。
+- 列表最多 1000 条。
+- Compose 报 `did not find expected key`：检查 Tab 与全角空格，用 `grep -nP '\t|[\x{3000}]' compose.yaml` 定位。
+- /data 权限：`sudo chown -R 10001:10001 ./data`。
+- 中国网络可用腾讯云镜像仓库。
+- 空闲内存约 6 MB。
+- 许可证 MIT。
+
+## 链接
+
+- 首页：https://personalbox.vercel.app/
+- 功能：https://personalbox.vercel.app/features
+- 部署：https://personalbox.vercel.app/deploy
+- 技术：https://personalbox.vercel.app/tech
+- API：https://personalbox.vercel.app/api
+- FAQ：https://personalbox.vercel.app/faq
+- Docker Hub：https://hub.docker.com/r/fangxu8092/personalbox

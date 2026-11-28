@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部署指南 — Docker / Compose / NAS / 树莓派 · 物品盒</title>
+<meta name="description" content="物品盒 PersonalBox 部署指南：docker run、Docker Compose 与宿主机目录三种方式，环境变量、反向代理 HTTPS、备份恢复、升级与常见排错，覆盖 amd64 / arm64 / armv7。">
+<meta name="keywords" content="PersonalBox 部署,物品盒安装,Docker Compose,NAS 部署,树莓派 Docker,反向代理,自托管应用部署">
+<meta name="author" content="PersonalBox">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://personalbox.vercel.app/deploy">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("pb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="物品盒 · PersonalBox">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="部署指南 — 用 Docker 装好物品盒">
+<meta property="og:description" content="三条命令部署到 NAS、家庭服务器或树莓派；含 Compose、bind mount、HTTPS、备份与排错。">
+<meta property="og:url" content="https://personalbox.vercel.app/deploy">
+<meta property="og:image" content="https://personalbox.vercel.app/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="物品盒 PersonalBox 部署指南">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="部署指南 · 物品盒 PersonalBox">
+<meta name="twitter:description" content="Docker 一条命令部署到 NAS / 家庭服务器 / 树莓派，含备份、HTTPS 与排错。">
+<meta name="twitter:image" content="https://personalbox.vercel.app/assets/img/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://personalbox.vercel.app/#org",
+      "name": "PersonalBox",
+      "url": "https://personalbox.vercel.app/",
+      "logo": "https://personalbox.vercel.app/assets/img/logo.svg"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://personalbox.vercel.app/" },
+        { "@type": "ListItem", "position": 2, "name": "部署", "item": "https://personalbox.vercel.app/deploy" }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://personalbox.vercel.app/deploy#howto",
+      "name": "如何用 Docker 部署物品盒 PersonalBox",
+      "description": "在 Linux 服务器、NAS 或树莓派上，用 Docker 一条命令部署物品盒，设置访问密码，挂载数据目录并通过反向代理启用 HTTPS。",
+      "inLanguage": "zh-CN",
+      "totalTime": "PT5M",
+      "estimatedCost": { "@type": "MonetaryAmount", "currency": "CNY", "value": "0" },
+      "supply": [
+        { "@type": "HowToSupply", "name": "Docker 20.10 或更新版本" },
+        { "@type": "HowToSupply", "name": "一台长期开机的 Linux 设备（x86 / ARM64 / ARMv7）" }
+      ],
+      "tool": [{ "@type": "HowToTool", "name": "Docker" }, { "@type": "HowToTool", "name": "可选：Caddy / Nginx 反向代理" }],
+      "step": [
+        { "@type": "HowToStep", "position": 1, "name": "准备 Docker 与目录", "text": "确认 docker 与 docker compose 可用，规划一个持久化数据目录或命名卷。", "url": "https://personalbox.vercel.app/deploy#prepare" },
+        { "@type": "HowToStep", "position": 2, "name": "启动容器", "text": "运行 docker run 或 docker compose，设置 APP_PASSWORD 与 APP_SECRET，并把 /data 挂载到持久化存储。", "url": "https://personalbox.vercel.app/deploy#run" },
+        { "@type": "HowToStep", "position": 3, "name": "验证并登录", "text": "访问 http://服务器IP:8080，使用密码登录；可用 /api/health 检查服务状态。", "url": "https://personalbox.vercel.app/deploy#verify" },
+        { "@type": "HowToStep", "position": 4, "name": "配置 HTTPS（可选）", "text": "将其放在 Caddy、Nginx 或 Traefik 之后，只在内网或 VPN 暴露。", "url": "https://personalbox.vercel.app/deploy#proxy" },
+        { "@type": "HowToStep", "position": 5, "name": "设置备份", "text": "定期拷贝 /data 目录或命名卷，包含 SQLite 数据库与 photos 图片。", "url": "https://personalbox.vercel.app/deploy#backup" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+      <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="/features">功能</a>
+      <a href="/deploy" aria-current="page">部署</a>
+      <a href="/tech">技术</a>
+      <a href="/api">API</a>
+      <a href="/faq">常见问题</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" data-theme-btn type="button" aria-label="切换深浅色">
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/deploy#run">立即开始</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="打开导航菜单">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span aria-current="page">部署</span>
+      </nav>
+      <span class="eyebrow">部署指南</span>
+      <h1>五分钟，把它装进<br>你的服务器</h1>
+      <p class="lede">只需要 Docker。镜像自带前端、后端与 SQLite，首次启动会建库并写入默认分类；<br>数据挂载到 <code>/data</code>，升级与迁移都不会丢。</p>
+      <div class="page-meta">
+        <span>难度 <b>入门</b></span>
+        <span>耗时 <b>约 5 分钟</b></span>
+        <span>内存 <b>建议 256 MB</b></span>
+        <span>端口 <b>8080</b></span>
+        <span>更新于 <b><time datetime="2026-11-28">2026-11-28</time></b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <figure class="figure" style="margin-bottom:56px">
+        <img src="/assets/img/deploy-paths.png" width="1740" height="930" loading="lazy" decoding="async" alt="三种部署方式示意图：docker run、docker compose 与 bind mount 使用同一个多架构镜像，数据统一落在 /data 目录。">
+        <figcaption>三种方式，同一份镜像与数据目录；可以随时在它们之间切换。</figcaption>
+      </figure>
+
+      <div class="doc-layout">
+        <aside class="toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <a href="#prepare">准备</a>
+          <a href="#run">docker run</a>
+          <a href="#compose">Docker Compose</a>
+          <a href="#bind">宿主机目录</a>
+          <a href="#env">环境变量</a>
+          <a href="#verify">验证与登录</a>
+          <a href="#proxy">HTTPS 反向代理</a>
+          <a href="#upgrade">升级</a>
+          <a href="#backup">备份与恢复</a>
+          <a href="#migrate">迁移到新机器</a>
+          <a href="#troubleshooting">排错</a>
+        </aside>
+
+        <div class="doc-body">
+
+          <section id="prepare">
+            <h2>准备：一台常开的设备</h2>
+            <p>物品盒以 Docker 镜像分发，支持 <code>linux/amd64</code>、<code>linux/arm64</code> 与 <code>linux/arm/v7</code>。x86 服务器、N1 / 群晖等 ARM64 设备、树莓派 3/4 都可以直接拉取，Docker 会自动选择匹配的架构。</p>
+            <ul>
+              <li>Docker Engine 20.10+ 与 Docker Compose v2（使用 <code>docker compose</code> 子命令）。</li>
+              <li>约 100 MB 磁盘用于镜像与程序，数据另计；建议给容器 256 MB 内存上限。</li>
+              <li>一个可访问的端口，默认 <code>8080</code>；不要与已有服务冲突。</li>
+              <li>建议准备一个反向代理（Caddy / Nginx / Traefik）与域名，用于 HTTPS。</li>
+            </ul>
+            <div class="code">
+              <div class="code-head"><span>检查环境</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>docker --version
+docker compose version
+uname -m   <span class="c"># x86_64 / aarch64 / armv7l</span></code></pre>
+            </div>
+            <p class="mt-m">镜像有两个地址，内容一致：</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>仓库</th><th>镜像</th><th>适用</th></tr></thead>
+                <tbody>
+                  <tr><td>Docker Hub</td><td><code>fangxu8092/personalbox:latest</code></td><td>通用，海外网络更快</td></tr>
+                  <tr><td>腾讯云 CCR</td><td><code>ccr.ccs.tencentyun.com/mikewong/personalbox:latest</code></td><td>中国大陆网络更稳</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="run">
+            <h2>方式一：docker run</h2>
+            <p>最快的方式。把密码与随机密钥换成自己的值，数据挂到命名卷 <code>personalbox-data</code>。</p>
+            <div class="code">
+              <div class="code-head"><span>docker run</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code><span class="k">docker run</span> -d \
+  --name personalbox \
+  --restart unless-stopped \
+  -p 8080:8080 \
+  -e APP_PASSWORD=<span class="s">'换成你的访问密码'</span> \
+  -e APP_SECRET=<span class="s">'一串随机字符串'</span> \
+  -e TZ=Asia/Shanghai \
+  -v personalbox-data:/data \
+  --memory=256m \
+  fangxu8092/personalbox:latest</code></pre>
+            </div>
+            <p class="mt-m">打开 <code>http://服务器IP:8080</code> 即可使用。想用宿主机目录代替命名卷，把 <code>-v personalbox-data:/data</code> 换成 <code>-v /srv/personalbox/data:/data</code>，并先执行 <code>sudo chown -R 10001:10001 /srv/personalbox/data</code>。</p>
+            <div class="callout mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>
+              <div><b>APP_SECRET 建议用随机值</b>，例如 <code>openssl rand -hex 32</code> 的输出。修改它会让所有已登录设备失效，需要重新登录。</div>
+            </div>
+          </section>
+
+          <section id="compose">
+            <h2>方式二：Docker Compose（推荐）</h2>
+            <p>适合长期运行：配置可版本化，重启策略、健康检查与内存上限都在文件里。仓库中已附带可直接使用的 <code>docker-compose.yml</code>。</p>
+            <div class="code">
+              <div class="code-head"><span>compose.yaml</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code><span class="k">services:</span>
+  personalbox:
+    image: fangxu8092/personalbox:latest
+    container_name: personalbox
+    restart: unless-stopped
+    ports:
+      - <span class="s">"8080:8080"</span>
+    environment:
+      APP_PASSWORD: <span class="s">"change-me"</span>
+      APP_SECRET: <span class="s">"please-change-this-secret"</span>
+      TZ: Asia/Shanghai
+    volumes:
+      - personalbox-data:<span class="s">/data</span>
+    mem_limit: 256m
+    healthcheck:
+      test: [<span class="s">"CMD"</span>, <span class="s">"wget"</span>, <span class="s">"-q"</span>, <span class="s">"-O"</span>, <span class="s">"-"</span>, <span class="s">"http://127.0.0.1:8080/api/health"</span>]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+<span class="k">volumes:</span>
+  personalbox-data:</code></pre>
+            </div>
+            <div class="code mt-m">
+              <div class="code-head"><span>启动</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>docker compose config     <span class="c"># 先自检 YAML 语法</span>
+docker compose up -d
+docker compose logs -f    <span class="c"># 看到 listening on :8080 即启动成功</span></code></pre>
+            </div>
+            <p class="mt-m">密码等参数也可以放在同目录的 <code>.env</code> 文件中（参考仓库的 <code>.env.example</code>），两个 compose 文件都会自动读取。</p>
+          </section>
+
+          <section id="bind">
+            <h2>方式三：挂载宿主机目录</h2>
+            <p>想在文件管理器里直接看到数据库、让 NAS 做快照或定期 rsync，用 <code>docker-compose.bind.yml</code>，数据直接落在宿主机目录。</p>
+            <div class="code">
+              <div class="code-head"><span>bind mount</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>mkdir -p ./data
+sudo chown -R <span class="s">10001:10001</span> ./data   <span class="c"># 容器内以 uid 10001 运行</span>
+
+docker compose -f docker-compose.bind.yml up -d</code></pre>
+            </div>
+            <p class="mt-m">也可以用环境变量指定其它路径与端口：</p>
+            <div class="code">
+              <div class="code-head"><span>自定义路径</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>PB_DATA=/mnt/hdd/personalbox/data \
+PB_PORT=8080 \
+APP_PASSWORD=<span class="s">'你的密码'</span> \
+APP_SECRET=<span class="s">'随机字符串'</span> \
+docker compose -f docker-compose.bind.yml up -d</code></pre>
+            </div>
+            <div class="callout mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>
+              <div>容器以 root 启动时会自动把 <code>/data</code> 修正为 <code>10001:10001</code> 并降权运行，所以首次启动即使目录属主不对通常也能跑。想用自己的 uid，可加 <code>user: "1000:1000"</code> 并 <code>chown</code> 对应目录。</div>
+            </div>
+          </section>
+
+          <section id="env">
+            <h2>环境变量</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>变量</th><th>默认值</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td>APP_PASSWORD</td><td>空</td><td>访问密码。<b>留空则不启用登录</b>，请勿在公网这样部署。</td></tr>
+                  <tr><td>APP_SECRET</td><td><code>personalbox</code></td><td>Cookie 签名密钥，务必改成随机串；修改后所有设备需重新登录。</td></tr>
+                  <tr><td>DATA_DIR</td><td><code>/data</code></td><td>SQLite 数据库与图片存放目录；镜像内默认 <code>/data</code>，本地运行默认 <code>./data</code>。</td></tr>
+                  <tr><td>ADDR</td><td><code>:8080</code></td><td>监听地址，例如 <code>:8080</code>、<code>127.0.0.1:8080</code>。</td></tr>
+                  <tr><td>TZ</td><td>容器默认</td><td>时区，例如 <code>Asia/Shanghai</code>，影响日志时间。</td></tr>
+                  <tr><td>PB_PORT</td><td><code>8080</code></td><td>仅 compose 文件：映射到宿主机的端口。</td></tr>
+                  <tr><td>PB_DATA</td><td><code>./data</code></td><td>仅 <code>docker-compose.bind.yml</code>：宿主机数据目录。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="verify">
+            <h2>验证与登录</h2>
+            <p>容器启动后，健康检查接口无需登录，可直接用于监控与排错。</p>
+            <div class="code">
+              <div class="code-head"><span>健康检查</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>curl http://127.0.0.1:8080/api/health
+<span class="c"># {"status":"ok"}</span>
+
+docker ps --filter name=personalbox
+docker logs --tail 50 personalbox</code></pre>
+            </div>
+            <p class="mt-m">日志中出现 <code>listening on :8080</code> 表示服务已就绪。首次登录用 <code>APP_PASSWORD</code>，登录状态会保持 30 天。</p>
+          </section>
+
+          <section id="proxy">
+            <h2>HTTPS 反向代理</h2>
+            <p>建议只在内网或 VPN 中暴露服务。需要域名访问时，把物品盒放在 Caddy、Nginx 或 Traefik 后面，由代理负责证书与 HTTPS。</p>
+            <div class="code">
+              <div class="code-head"><span>Caddyfile</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>box.example.com {
+    reverse_proxy 127.0.0.1:8080
+}</code></pre>
+            </div>
+            <div class="code mt-m">
+              <div class="code-head"><span>Nginx</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>server {
+    listen 443 ssl http2;
+    server_name box.example.com;
+
+    <span class="c"># ssl_certificate / ssl_certificate_key 略</span>
+
+    client_max_body_size 16m;   <span class="c"># 图片上限 8 MB，留出余量</span>
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre>
+            </div>
+            <p class="mt-m">应用会识别 <code>X-Forwarded-Proto: https</code>，登录 Cookie 自动带上 <code>Secure</code>。若代理终止了 TLS 却没转发这个头，浏览器可能不会保存登录状态。</p>
+            <p>图片上传最大 8 MB，加上 multipart 开销，代理的请求体上限建议不低于 16 MB。</p>
+          </section>
+
+          <section id="upgrade">
+            <h2>升级</h2>
+            <p>数据与程序分离，升级只需拉取新镜像并重建容器。<code>/data</code> 不会被动。</p>
+            <div class="code">
+              <div class="code-head"><span>compose</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>docker compose pull
+docker compose up -d
+docker image prune -f   <span class="c"># 可选：清理旧镜像</span></code></pre>
+            </div>
+            <p class="mt-m">使用 <code>docker run</code> 的，重新执行一次 <code>docker run</code> 前先 <code>docker rm -f personalbox</code>（命名卷保留数据）。升级前建议先做一次备份。</p>
+          </section>
+
+          <section id="backup">
+            <h2>备份与恢复</h2>
+            <p>所有数据都在 <code>/data</code>：<code>personalbox.db</code>、运行时可能出现的 <code>personalbox.db-wal</code>，以及 <code>photos/</code> 图片目录。备份就是把这个目录完整拷走。</p>
+            <div class="code">
+              <div class="code-head"><span>命名卷备份</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>docker run --rm \
+  -v personalbox-data:/data \
+  -v "$PWD:/backup" alpine \
+  tar czf /backup/personalbox-$(date +%F).tar.gz \
+  -C /data .</code></pre>
+            </div>
+            <div class="code mt-m">
+              <div class="code-head"><span>宿主机目录备份</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>docker compose stop
+tar czf personalbox-$(date +%F).tar.gz -C ./data .
+docker compose start</code></pre>
+            </div>
+            <p class="mt-m">恢复时先停止容器，把压缩包解压回原目录，再启动。建议在拷贝前停止容器，确保 WAL 日志已经落盘。</p>
+            <div class="callout mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.5C8 19.2 5 15.4 5 11V6z"/><path d="m9 11.5 2 2 4-4"/></svg>
+              <div><b>备份三件套：</b>数据库、WAL 文件、photos 目录。只备份 CSV 会丢失照片与分类的图标 / 颜色设置。</div>
+            </div>
+          </section>
+
+          <section id="migrate">
+            <h2>迁移到新机器</h2>
+            <p>物品盒没有外部依赖，迁移只需要三步：</p>
+            <div class="steps">
+              <div class="step"><div class="step-body"><h3>在旧机器打包 /data</h3><p>使用上面的备份命令，得到 <code>.tar.gz</code>。</p></div></div>
+              <div class="step"><div class="step-body"><h3>在新机器启动同名容器</h3><p>挂载一个新的命名卷或目录，先启动一次让目录结构生成。</p></div></div>
+              <div class="step"><div class="step-body"><h3>停止容器，解压数据，再启动</h3><p>目录属主保持 <code>10001:10001</code>，启动后健康检查通过即可。</p></div></div>
+            </div>
+            <p class="mt-m">如果 <code>APP_SECRET</code> 不变，原来的登录 Cookie 在有效期内仍然有效；换机器后建议重新登录一次。</p>
+          </section>
+
+          <section id="troubleshooting">
+            <h2>排错</h2>
+
+            <h3><code>did not find expected key</code></h3>
+            <p>这几乎总是 compose 文件里混入了 <b>Tab、全角空格（U+3000）或缩进错位</b>，不是镜像或 ARM 的问题。<code>docker compose</code> 的报错行号通常就是问题所在。</p>
+            <div class="code">
+              <div class="code-head"><span>定位隐藏字符</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>sed -n '10,18p' compose.yaml | cat -A   <span class="c"># ^I 是 Tab</span>
+grep -nP '\t|[\x{3000}]' compose.yaml   <span class="c"># 列出可疑行号</span></code></pre>
+            </div>
+            <p class="mt-m">最省事的修复是用 heredoc 重写文件，避开输入法与编辑器缩进；改完先跑 <code>docker compose config</code>。</p>
+
+            <h3>数据目录没有权限 / 容器反复重启</h3>
+            <p>检查宿主机目录属主是否为 <code>10001</code>：<code>ls -ln ./data</code>。用 <code>sudo chown -R 10001:10001 ./data</code> 修正。若自定义了 <code>user:</code>，目录也要对应修改。</p>
+
+            <h3>拉取镜像很慢或超时</h3>
+            <p>中国大陆网络可改用腾讯云镜像仓库，内容一致：</p>
+            <div class="code">
+              <div class="code-head"><span>镜像地址</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+<pre><code>ccr.ccs.tencentyun.com/mikewong/personalbox:latest</code></pre>
+            </div>
+
+            <h3>端口被占用</h3>
+            <p>把 <code>-p 8080:8080</code> 改成 <code>-p 18080:8080</code>，或检查谁占用了端口：<code>ss -lntp | grep 8080</code>。</p>
+
+            <h3>忘记密码 / 想换密码</h3>
+            <p>修改 <code>APP_PASSWORD</code> 后重建容器即可。已经登录的设备不会自动失效，除非同时修改 <code>APP_SECRET</code>。</p>
+
+            <h3>健康检查一直 unhealthy</h3>
+            <p>在容器内执行 <code>wget -qO- http://127.0.0.1:8080/api/health</code>。若失败，看日志中的数据库打开错误；多数情况是 <code>/data</code> 不可写。</p>
+
+            <p class="mt-m"><a class="link-arrow" href="/faq">还有问题？查看完整 FAQ <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap">
+      <h2>装好之后，从第一件物品开始</h2>
+      <p>建议先录入三件最常用的东西，试试搜索与保修提醒，再决定要不要导入更多。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#run">回到快速开始 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="/features">功能说明</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+          <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+        </a>
+        <p>轻量的个人物品资产管理。Go + SQLite 单文件，自托管在家里的服务器、NAS 或树莓派上。</p>
+        <div class="footer-badges"><span class="tag">Go 1.24</span><span class="tag">SQLite</span><span class="tag">MIT</span></div>
+      </div>
+      <div class="footer-col">
+        <h3>产品</h3>
+        <a href="/features">功能一览</a>
+        <a href="/features#search">搜索与筛选</a>
+        <a href="/features#warranty">保修提醒</a>
+        <a href="/api">API 参考</a>
+      </div>
+      <div class="footer-col">
+        <h3>部署</h3>
+        <a href="/deploy">快速开始</a>
+        <a href="/deploy#compose">Docker Compose</a>
+        <a href="/deploy#backup">备份与恢复</a>
+        <a href="/faq">常见问题</a>
+      </div>
+      <div class="footer-col">
+        <h3>资源</h3>
+        <a href="https://hub.docker.com/r/fangxu8092/personalbox" target="_blank" rel="noopener">Docker Hub</a>
+        <a href="/tech">技术架构</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/sitemap.xml">站点地图</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> PersonalBox · 以 MIT 许可证开源</span>
+      <span>Go + SQLite 构建 · 内容更新于 <time datetime="2026-11-28">2026-11-28</time></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

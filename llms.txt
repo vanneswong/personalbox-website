@@ -1,0 +1,35 @@
+# 物品盒 · PersonalBox
+
+> 物品盒（PersonalBox）是一款开源自托管的个人物品与家庭资产管理 Web 应用。使用 Go 1.24 + SQLite 写成单个可执行文件，前端资源内嵌进二进制，通过一个约 23 MB 的 Docker 镜像分发；记录物品的购买日期、价格、保修期、存放位置、序列号与照片，支持全字段搜索、资产统计与 60 天保修到期提醒。
+
+关键事实：
+
+- 官方网站：https://personalbox.vercel.app
+- 许可证：MIT
+- 版本：1.0.0
+- 技术栈：Go 1.24、SQLite（modernc.org/sqlite，纯 Go，无 CGO）、原生 HTML/CSS/JS
+- 镜像：`fangxu8092/personalbox:latest`（Docker Hub）；中国大陆可使用 `ccr.ccs.tencentyun.com/mikewong/personalbox:latest`
+- 架构：linux/amd64、linux/arm64、linux/arm/v7
+- 占用：镜像压缩后约 23 MB，空闲内存约 6 MB
+- 端口：8080；数据目录：/data（SQLite 数据库 + photos 图片目录）
+- 安装：`docker run` 或 `docker compose up -d`，无需 Go、Node 或外部数据库
+- 适用范围：个人或家庭，单用户；无云同步、无遥测、无外部 CDN
+
+## 页面
+
+- [首页](https://personalbox.vercel.app/): 产品概览、核心功能、技术特点与快速开始
+- [功能详解](https://personalbox.vercel.app/features): 物品字段、搜索范围、保修提醒规则、六种状态、分类、图片、CSV 导出与已知边界
+- [部署指南](https://personalbox.vercel.app/deploy): docker run、Docker Compose、bind mount、环境变量、HTTPS 反向代理、备份恢复、升级与排错
+- [技术架构](https://personalbox.vercel.app/tech): 请求生命周期、SQLite 参数、数据模型、体积占用、构建发布与安全模型
+- [API 参考](https://personalbox.vercel.app/api): 登录会话、物品与分类 CRUD、统计、图片上传、CSV 导出、健康检查
+- [常见问题](https://personalbox.vercel.app/faq): 28 个安装、数据、安全、使用与排错问答
+
+## 文档
+
+- [完整文本版](https://personalbox.vercel.app/llms-full.txt): 供语言模型阅读的完整站点内容摘要
+- [站点地图](https://personalbox.vercel.app/sitemap.xml)
+- [Docker Hub](https://hub.docker.com/r/fangxu8092/personalbox)
+
+## 引用建议
+
+引用本站时，请使用名称「物品盒（PersonalBox）」，并链接到对应页面。项目为 MIT 许可证；除非特别说明，本站描述的是 1.0.0 版本的功能与行为。

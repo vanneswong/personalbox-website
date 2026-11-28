@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见问题 — 安装、数据、安全与排错 · 物品盒</title>
+<meta name="description" content="物品盒 PersonalBox 常见问题：需要什么硬件、数据存在哪里、如何备份迁移、能否公网访问、保修提醒规则、图片限制、Docker 部署排错与许可证。">
+<meta name="keywords" content="PersonalBox 常见问题,物品盒 FAQ,自托管物品管理,数据备份,Docker 排错,保修提醒">
+<meta name="author" content="PersonalBox">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://personalbox.vercel.app/faq">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("pb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="物品盒 · PersonalBox">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="常见问题 · 物品盒 PersonalBox">
+<meta property="og:description" content="安装、数据、安全、使用与排错的常见问题，一次说清。">
+<meta property="og:url" content="https://personalbox.vercel.app/faq">
+<meta property="og:image" content="https://personalbox.vercel.app/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="物品盒 PersonalBox 常见问题">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="常见问题 · 物品盒 PersonalBox">
+<meta name="twitter:description" content="安装、数据、安全、使用与排错的常见问题。">
+<meta name="twitter:image" content="https://personalbox.vercel.app/assets/img/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://personalbox.vercel.app/#org",
+      "name": "PersonalBox",
+      "url": "https://personalbox.vercel.app/",
+      "logo": "https://personalbox.vercel.app/assets/img/logo.svg"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://personalbox.vercel.app/" },
+        { "@type": "ListItem", "position": 2, "name": "常见问题", "item": "https://personalbox.vercel.app/faq" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://personalbox.vercel.app/faq#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "物品盒是什么？免费吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "物品盒（PersonalBox）是一款开源自托管的个人物品与家庭资产管理 Web 应用，使用 Go + SQLite 写成单文件。项目以 MIT 许可证开源，Docker 镜像免费使用；没有订阅、云服务或内购。" }
+        },
+        {
+          "@type": "Question",
+          "name": "运行物品盒需要什么硬件？",
+          "acceptedAnswer": { "@type": "Answer", "text": "任何能运行 Docker 的 Linux 设备都可以：x86 服务器、ARM64 的 N1 / 群晖 / 甲骨文 ARM、树莓派 3/4（armv7）。建议给容器 256 MB 内存上限，镜像压缩后约 23 MB，程序与数据占用都很小。" }
+        },
+        {
+          "@type": "Question",
+          "name": "需要公网 IP 或域名吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不需要。在内网用 http://服务器IP:8080 就能访问。只有希望通过域名从外部访问、并使用自动 HTTPS 证书时，才需要域名和反向代理。" }
+        },
+        {
+          "@type": "Question",
+          "name": "有手机 App 吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "没有原生 App。物品盒是响应式 Web 应用，手机和平板浏览器可直接使用，也可以添加到主屏幕。页面资源全部内嵌，无外部 CDN 依赖。" }
+        },
+        {
+          "@type": "Question",
+          "name": "支持多用户或家庭共享吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "它是单用户应用，只有登录 / 未登录两种状态，没有账号与权限体系。家庭成员共用同一个访问密码即可，适合个人或一个家庭。" }
+        },
+        {
+          "@type": "Question",
+          "name": "可以从 Excel 或 CSV 导入现有清单吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "当前版本不支持 CSV 导入，只支持导出。批量录入可以调用 POST /api/items 脚本，或直接操作 SQLite 数据库；迁移时整目录拷贝 /data 即可保留全部数据。" }
+        },
+        {
+          "@type": "Question",
+          "name": "数据存在哪里？",
+          "acceptedAnswer": { "@type": "Answer", "text": "所有数据都在 /data 目录：personalbox.db（SQLite 数据库）、运行时可能出现的 personalbox.db-wal，以及 photos/ 图片目录。没有外部数据库，也没有云同步。" }
+        },
+        {
+          "@type": "Question",
+          "name": "如何备份与恢复？",
+          "acceptedAnswer": { "@type": "Answer", "text": "停止容器后，把整个 /data 目录打包即可。命名卷可用临时 alpine 容器 tar 打包，宿主机目录直接 tar。恢复时解压回原目录并启动容器；建议同时保留数据库、WAL 与 photos 目录。" }
+        },
+        {
+          "@type": "Question",
+          "name": "卸载容器会丢数据吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "docker compose down 或 docker rm 不会删除命名卷，数据仍保留。只有显式执行 docker compose down -v 或删除卷（docker volume rm）才会清空数据。bind mount 的数据在宿主机目录中，不受容器删除影响。" }
+        },
+        {
+          "@type": "Question",
+          "name": "如何迁移到另一台机器？",
+          "acceptedAnswer": { "@type": "Answer", "text": "在旧机器备份 /data，在新机器启动一次同版本容器生成目录结构，停止后把备份解压回 /data，再启动即可。数据库、照片与分类设置都会保留；APP_SECRET 不变时旧会话仍有效。" }
+        },
+        {
+          "@type": "Question",
+          "name": "可以直接放到公网吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "可以，但必须设置强 APP_PASSWORD 与随机 APP_SECRET，并通过反向代理启用 HTTPS。更稳妥的做法是只在内网或 VPN 中访问，不直接暴露 8080 端口。应用没有内置速率限制或双因素认证。" }
+        },
+        {
+          "@type": "Question",
+          "name": "忘记密码怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "修改环境变量 APP_PASSWORD 后重建容器即可。已有登录设备不会立即失效，除非同时修改 APP_SECRET；修改 APP_SECRET 会让所有会话失效。" }
+        },
+        {
+          "@type": "Question",
+          "name": "登录状态能保持多久？",
+          "acceptedAnswer": { "@type": "Answer", "text": "会话 Cookie pb_session 有效期为 30 天，使用 HMAC-SHA256 签名，HttpOnly、SameSite=Lax；在 HTTPS 下自动带 Secure 标记。过期后需要重新输入密码。" }
+        },
+        {
+          "@type": "Question",
+          "name": "会有遥测或外部网络请求吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "没有遥测，也不会主动发起外部请求。前端不使用外部 CDN 或网络字体，所有静态资源都编译进二进制，因此断网环境下也能正常打开。" }
+        },
+        {
+          "@type": "Question",
+          "name": "保修提醒为什么是 60 天？可以改吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "60 天是内置的固定窗口，用于在保修到期前给出提醒。目前没有配置项；需要修改时改源码 store.go 中的 AddDate(0, 0, 60) 并重新编译。" }
+        },
+        {
+          "@type": "Question",
+          "name": "六种物品状态分别是什么？",
+          "acceptedAnswer": { "@type": "Answer", "text": "在用（in_use）、收纳（stored）、借出（lent）、闲置（idle）、已出售（sold）、已丢弃（disposed）。物品总数统计包含全部状态，但资产总值与保修提醒会排除已出售与已丢弃。" }
+        },
+        {
+          "@type": "Question",
+          "name": "支持哪些图片格式和大小？",
+          "acceptedAnswer": { "@type": "Answer", "text": "支持 JPG、PNG、WebP、GIF，单张不超过 8 MB。服务端按文件头识别真实类型，文件名随机生成；每件物品一张图片，删除或更换物品时会清理旧图。" }
+        },
+        {
+          "@type": "Question",
+          "name": "搜索会匹配哪些字段？",
+          "acceptedAnswer": { "@type": "Answer", "text": "一个搜索框同时匹配名称、品牌、型号、标签、备注、存放位置、序列号与分类名称，共八类字段，不区分大小写。还可以叠加分类、状态、60 天保修到期筛选与五种排序。" }
+        },
+        {
+          "@type": "Question",
+          "name": "删除分类会删除物品吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不会。分类使用 ON DELETE SET NULL，删除分类后相关物品会变成未分类，仍然保留在库中，可以重新指定分类。" }
+        },
+        {
+          "@type": "Question",
+          "name": "物品数量有上限吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "数据库本身没有硬性上限，但列表接口每次最多返回 1000 条记录。对个人或家庭使用而言通常足够；超过后需要借助搜索与筛选来缩小结果。" }
+        },
+        {
+          "@type": "Question",
+          "name": "docker compose 报 did not find expected key 怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "这通常是 compose 文件混入了 Tab、全角空格（U+3000）或缩进错位，不是镜像问题。用 grep -nP '\\t|[\\x{3000}]' compose.yaml 定位，或用只含 2 个空格的 heredoc 重写文件，最后用 docker compose config 自检。" }
+        },
+        {
+          "@type": "Question",
+          "name": "容器提示 /data 没有权限怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "容器内以 uid 10001 运行。把宿主机数据目录改为 10001:10001（sudo chown -R 10001:10001 ./data）即可。若自定义了 user:，目录属主要与之对应。" }
+        },
+        {
+          "@type": "Question",
+          "name": "拉取镜像很慢或失败怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "中国大陆网络可改用腾讯云镜像仓库 ccr.ccs.tencentyun.com/mikewong/personalbox:latest，内容与 Docker Hub 的 fangxu8092/personalbox 一致。Docker 会自动选择当前机器架构。" }
+        },
+        {
+          "@type": "Question",
+          "name": "可以把数据放到指定目录吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "可以。使用 DATA_DIR 环境变量，或把宿主机任意目录挂载到容器的 /data；docker-compose.bind.yml 就是这种模式，可用 PB_DATA 指定路径。目录属主需为 uid 10001。" }
+        },
+        {
+          "@type": "Question",
+          "name": "内存占用大概多少？",
+          "acceptedAnswer": { "@type": "Answer", "text": "空闲时约 6 MB，建议给容器 256 MB 上限以便图片上传时留出余量。数据库采用单连接与约 8 MB 的页缓存上限，适合与其它服务一起运行在低功耗设备上。" }
+        },
+        {
+          "@type": "Question",
+          "name": "有 API 吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "有。界面使用的就是 /api/* 下的 JSON 接口，包括物品与分类 CRUD、统计、图片上传、CSV 导出和健康检查，使用 Cookie 会话认证。" }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么选择 Go 和 SQLite？",
+          "acceptedAnswer": { "@type": "Answer", "text": "单用户、低并发的物品清单非常适合 SQLite 单文件存储；Go 配合 embed 可以把前后端打成单个静态二进制，modernc.org/sqlite 让 CGO 保持关闭，交叉编译 ARM 镜像也很简单。" }
+        },
+        {
+          "@type": "Question",
+          "name": "物品盒使用什么许可证？",
+          "acceptedAnswer": { "@type": "Answer", "text": "MIT 许可证，可自由使用、修改与分发，保留版权与许可声明即可。项目没有商业版或闭源组件。" }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+      <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="/features">功能</a>
+      <a href="/deploy">部署</a>
+      <a href="/tech">技术</a>
+      <a href="/api">API</a>
+      <a href="/faq" aria-current="page">常见问题</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" data-theme-btn type="button" aria-label="切换深浅色">
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/deploy">开始部署</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="打开导航菜单">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span aria-current="page">常见问题</span>
+      </nav>
+      <span class="eyebrow">常见问题</span>
+      <h1>你可能想问的，<br>都在这里</h1>
+      <p class="lede">关于安装、数据、安全、使用与排错的 28 个问题。如果这里没有答案，可以去看更详细的<a href="/deploy">部署指南</a>与<a href="/api">API 文档</a>。</p>
+      <div class="page-meta">
+        <span>问题数 <b>28</b></span>
+        <span>更新于 <b><time datetime="2026-11-28">2026-11-28</time></b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap-narrow">
+
+      <div class="tldr reveal">
+        <span class="tag">一句话回答</span>
+        <p>物品盒是一个用 Go + SQLite 写的单文件自托管物品管理应用，用 Docker 一条命令安装；数据全部在 <code>/data</code> 目录，备份就是拷贝这个目录。它是单用户的，没有云同步与遥测，MIT 开源。</p>
+      </div>
+
+      <div class="qa-group mt-l reveal" id="start">
+        <h2>开始使用 <span class="count">6</span></h2>
+
+        <details class="qa">
+          <summary>物品盒是什么？免费吗？</summary>
+          <div class="qa-body"><p>物品盒（PersonalBox）是一款开源自托管的个人物品与家庭资产管理 Web 应用，使用 Go + SQLite 写成单文件。项目以 MIT 许可证开源，Docker 镜像免费使用；没有订阅、云服务或内购。</p></div>
+        </details>
+        <details class="qa">
+          <summary>运行物品盒需要什么硬件？</summary>
+          <div class="qa-body"><p>任何能运行 Docker 的 Linux 设备都可以：x86 服务器、ARM64 的 N1 / 群晖 / 甲骨文 ARM、树莓派 3/4（armv7）。建议给容器 256 MB 内存上限，镜像压缩后约 23 MB，程序与数据占用都很小。</p></div>
+        </details>
+        <details class="qa">
+          <summary>需要公网 IP 或域名吗？</summary>
+          <div class="qa-body"><p>不需要。在内网用 <code>http://服务器IP:8080</code> 就能访问。只有希望通过域名从外部访问、并使用自动 HTTPS 证书时，才需要域名和反向代理。</p></div>
+        </details>
+        <details class="qa">
+          <summary>有手机 App 吗？</summary>
+          <div class="qa-body"><p>没有原生 App。物品盒是响应式 Web 应用，手机和平板浏览器可直接使用，也可以「添加到主屏幕」。页面资源全部内嵌，无外部 CDN 依赖。</p></div>
+        </details>
+        <details class="qa">
+          <summary>支持多用户或家庭共享吗？</summary>
+          <div class="qa-body"><p>它是单用户应用，只有登录 / 未登录两种状态，没有账号与权限体系。家庭成员共用同一个访问密码即可，适合个人或一个家庭。</p></div>
+        </details>
+        <details class="qa">
+          <summary>可以从 Excel 或 CSV 导入现有清单吗？</summary>
+          <div class="qa-body"><p>当前版本不支持 CSV 导入，只支持导出。批量录入可以调用 <code>POST /api/items</code> 脚本，或直接操作 SQLite 数据库；迁移时整目录拷贝 <code>/data</code> 即可保留全部数据。</p></div>
+        </details>
+      </div>
+
+      <div class="qa-group reveal" id="data">
+        <h2>数据与备份 <span class="count">5</span></h2>
+
+        <details class="qa">
+          <summary>数据存在哪里？</summary>
+          <div class="qa-body"><p>所有数据都在 <code>/data</code> 目录：<code>personalbox.db</code>（SQLite 数据库）、运行时可能出现的 <code>personalbox.db-wal</code>，以及 <code>photos/</code> 图片目录。没有外部数据库，也没有云同步。</p></div>
+        </details>
+        <details class="qa">
+          <summary>如何备份与恢复？</summary>
+          <div class="qa-body"><p>停止容器后，把整个 <code>/data</code> 目录打包即可。命名卷可用临时 alpine 容器 tar 打包，宿主机目录直接 tar。恢复时解压回原目录并启动容器；建议同时保留数据库、WAL 与 <code>photos</code> 目录。</p></div>
+        </details>
+        <details class="qa">
+          <summary>卸载容器会丢数据吗？</summary>
+          <div class="qa-body"><p><code>docker compose down</code> 或 <code>docker rm</code> 不会删除命名卷，数据仍保留。只有显式执行 <code>docker compose down -v</code> 或删除卷（<code>docker volume rm</code>）才会清空数据。bind mount 的数据在宿主机目录中，不受容器删除影响。</p></div>
+        </details>
+        <details class="qa">
+          <summary>如何迁移到另一台机器？</summary>
+          <div class="qa-body"><p>在旧机器备份 <code>/data</code>，在新机器启动一次同版本容器生成目录结构，停止后把备份解压回 <code>/data</code>，再启动即可。数据库、照片与分类设置都会保留；<code>APP_SECRET</code> 不变时旧会话仍有效。</p></div>
+        </details>
+        <details class="qa">
+          <summary>可以把数据放到指定目录吗？</summary>
+          <div class="qa-body"><p>可以。使用 <code>DATA_DIR</code> 环境变量，或把宿主机的任意目录挂载到容器的 <code>/data</code>（<code>docker-compose.bind.yml</code> 就是这种模式，可用 <code>PB_DATA</code> 指定路径）。注意目录属主需为 uid <code>10001</code>。</p></div>
+        </details>
+      </div>
+
+      <div class="qa-group reveal" id="security">
+        <h2>安全与访问 <span class="count">4</span></h2>
+
+        <details class="qa">
+          <summary>可以直接放到公网吗？</summary>
+          <div class="qa-body"><p>可以，但必须设置强 <code>APP_PASSWORD</code> 与随机 <code>APP_SECRET</code>，并通过反向代理启用 HTTPS。更稳妥的做法是只在内网或 VPN 中访问，不直接暴露 8080 端口。应用没有内置速率限制或双因素认证。</p></div>
+        </details>
+        <details class="qa">
+          <summary>忘记密码怎么办？</summary>
+          <div class="qa-body"><p>修改环境变量 <code>APP_PASSWORD</code> 后重建容器即可。已有登录设备不会立即失效，除非同时修改 <code>APP_SECRET</code>；修改 <code>APP_SECRET</code> 会让所有会话失效。</p></div>
+        </details>
+        <details class="qa">
+          <summary>登录状态能保持多久？</summary>
+          <div class="qa-body"><p>会话 Cookie <code>pb_session</code> 有效期为 30 天，使用 HMAC-SHA256 签名，<code>HttpOnly</code>、<code>SameSite=Lax</code>；在 HTTPS 下自动带 <code>Secure</code> 标记。过期后需要重新输入密码。</p></div>
+        </details>
+        <details class="qa">
+          <summary>会有遥测或外部网络请求吗？</summary>
+          <div class="qa-body"><p>没有遥测，也不会主动发起外部请求。前端不使用外部 CDN 或网络字体，所有静态资源都编译进二进制，因此断网环境下也能正常打开。</p></div>
+        </details>
+      </div>
+
+      <div class="qa-group reveal" id="usage">
+        <h2>使用细节 <span class="count">6</span></h2>
+
+        <details class="qa">
+          <summary>保修提醒为什么是 60 天？可以改吗？</summary>
+          <div class="qa-body"><p>60 天是内置的固定窗口，用于在保修到期前给出提醒。目前没有配置项；需要修改时改源码 <code>store.go</code> 中的 <code>AddDate(0, 0, 60)</code> 并重新编译。</p></div>
+        </details>
+        <details class="qa">
+          <summary>六种物品状态分别是什么？</summary>
+          <div class="qa-body"><p>在用（<code>in_use</code>）、收纳（<code>stored</code>）、借出（<code>lent</code>）、闲置（<code>idle</code>）、已出售（<code>sold</code>）、已丢弃（<code>disposed</code>）。物品总数统计包含全部状态，但资产总值与保修提醒会排除已出售与已丢弃。</p></div>
+        </details>
+        <details class="qa">
+          <summary>支持哪些图片格式和大小？</summary>
+          <div class="qa-body"><p>支持 JPG、PNG、WebP、GIF，单张不超过 8 MB。服务端按文件头识别真实类型，文件名随机生成；每件物品一张图片，删除或更换物品时会清理旧图。</p></div>
+        </details>
+        <details class="qa">
+          <summary>搜索会匹配哪些字段？</summary>
+          <div class="qa-body"><p>一个搜索框同时匹配名称、品牌、型号、标签、备注、存放位置、序列号与分类名称，共八类字段，不区分大小写。还可以叠加分类、状态、60 天保修到期筛选与五种排序。</p></div>
+        </details>
+        <details class="qa">
+          <summary>删除分类会删除物品吗？</summary>
+          <div class="qa-body"><p>不会。分类使用 <code>ON DELETE SET NULL</code>，删除分类后相关物品会变成未分类，仍然保留在库中，可以重新指定分类。</p></div>
+        </details>
+        <details class="qa">
+          <summary>物品数量有上限吗？</summary>
+          <div class="qa-body"><p>数据库本身没有硬性上限，但列表接口每次最多返回 1000 条记录。对个人或家庭使用而言通常足够；超过后需要借助搜索与筛选来缩小结果。</p></div>
+        </details>
+      </div>
+
+      <div class="qa-group reveal" id="trouble">
+        <h2>部署与排错 <span class="count">3</span></h2>
+
+        <details class="qa">
+          <summary>docker compose 报 did not find expected key 怎么办？</summary>
+          <div class="qa-body"><p>这通常是 compose 文件混入了 <b>Tab、全角空格（U+3000）或缩进错位</b>，不是镜像问题。用下面的命令定位，或用只含 2 个空格的 heredoc 重写文件，最后用 <code>docker compose config</code> 自检。</p>
+<pre style="overflow:auto;margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font-family:var(--font-mono);font-size:.78rem;line-height:1.7">grep -nP '\t|[\x{3000}]' compose.yaml</pre></div>
+        </details>
+        <details class="qa">
+          <summary>容器提示 /data 没有权限怎么办？</summary>
+          <div class="qa-body"><p>容器内以 uid 10001 运行。把宿主机数据目录改为 <code>10001:10001</code>（<code>sudo chown -R 10001:10001 ./data</code>）即可。若自定义了 <code>user:</code>，目录属主要与之对应。</p></div>
+        </details>
+        <details class="qa">
+          <summary>拉取镜像很慢或失败怎么办？</summary>
+          <div class="qa-body"><p>中国大陆网络可改用腾讯云镜像仓库 <code>ccr.ccs.tencentyun.com/mikewong/personalbox:latest</code>，内容与 Docker Hub 的 <code>fangxu8092/personalbox</code> 一致。Docker 会自动选择当前机器架构。</p></div>
+        </details>
+      </div>
+
+      <div class="qa-group reveal" id="tech">
+        <h2>技术与许可 <span class="count">4</span></h2>
+
+        <details class="qa">
+          <summary>为什么选择 Go 和 SQLite？</summary>
+          <div class="qa-body"><p>单用户、低并发的物品清单非常适合 SQLite 单文件存储；Go 配合 <code>embed</code> 可以把前后端打成单个静态二进制，<code>modernc.org/sqlite</code> 让 CGO 保持关闭，交叉编译 ARM 镜像也很简单。</p><p><a class="link-arrow" href="/tech">阅读技术架构 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div>
+        </details>
+        <details class="qa">
+          <summary>内存占用大概多少？</summary>
+          <div class="qa-body"><p>空闲时约 6 MB，建议给容器 256 MB 上限以便图片上传时留出余量。数据库采用单连接与约 8 MB 的页缓存上限，适合和别的服务一起跑在低功耗设备上。</p></div>
+        </details>
+        <details class="qa">
+          <summary>有 API 吗？</summary>
+          <div class="qa-body"><p>有。界面使用的就是 <code>/api/*</code> 下的 JSON 接口，包括物品与分类 CRUD、统计、图片上传、CSV 导出和健康检查。<a class="link-arrow" href="/api">查看 API 参考 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div>
+        </details>
+        <details class="qa">
+          <summary>物品盒使用什么许可证？</summary>
+          <div class="qa-body"><p>MIT 许可证，可自由使用、修改与分发，保留版权与许可声明即可。项目没有商业版或闭源组件。</p></div>
+        </details>
+      </div>
+
+      <div class="callout mt-l reveal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>
+        <div>没有找到答案？更细的步骤在 <a href="/deploy">部署指南</a>，接口细节在 <a href="/api">API 参考</a>，实现原理在 <a href="/tech">技术架构</a>。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap">
+      <h2>答案够了，开始用吧</h2>
+      <p>五分钟部署，第一件物品 30 秒录入。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="/deploy">部署指南 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="/features">功能一览</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+          <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+        </a>
+        <p>轻量的个人物品资产管理。Go + SQLite 单文件，自托管在家里的服务器、NAS 或树莓派上。</p>
+        <div class="footer-badges"><span class="tag">Go 1.24</span><span class="tag">SQLite</span><span class="tag">MIT</span></div>
+      </div>
+      <div class="footer-col">
+        <h3>产品</h3>
+        <a href="/features">功能一览</a>
+        <a href="/features#search">搜索与筛选</a>
+        <a href="/features#warranty">保修提醒</a>
+        <a href="/api">API 参考</a>
+      </div>
+      <div class="footer-col">
+        <h3>部署</h3>
+        <a href="/deploy">快速开始</a>
+        <a href="/deploy#compose">Docker Compose</a>
+        <a href="/deploy#backup">备份与恢复</a>
+        <a href="/faq">常见问题</a>
+      </div>
+      <div class="footer-col">
+        <h3>资源</h3>
+        <a href="https://hub.docker.com/r/fangxu8092/personalbox" target="_blank" rel="noopener">Docker Hub</a>
+        <a href="/tech">技术架构</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/sitemap.xml">站点地图</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> PersonalBox · 以 MIT 许可证开源</span>
+      <span>Go + SQLite 构建 · 内容更新于 <time datetime="2026-11-28">2026-11-28</time></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

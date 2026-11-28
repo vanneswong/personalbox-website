@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>og</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; background: #f6f7f9; }
+  .bg { position: absolute; inset: 0;
+    background:
+      radial-gradient(44% 52% at 78% 34%, rgba(99,102,241,.20), transparent 70%),
+      radial-gradient(30% 34% at 12% 8%, rgba(129,140,248,.16), transparent 72%);
+  }
+  .grid { position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(17,19,24,.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17,19,24,.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(72% 60% at 50% 10%, #000, transparent 82%);
+  }
+  .left { position: absolute; left: 72px; top: 62px; width: 520px; }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .mark { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #6366f1, #4f46e5 62%, #4338ca);
+    box-shadow: 0 10px 24px -12px rgba(79,70,229,.9), inset 0 1px 0 rgba(255,255,255,.3);
+    color: #fff; }
+  .mark svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+  .brand strong { display: block; font-size: 19px; letter-spacing: .01em; line-height: 1.2; }
+  .brand em { display: block; font-style: normal; font-size: 9px; letter-spacing: .22em; color: var(--muted);
+    text-transform: uppercase; margin-top: 3px; }
+
+  h1 { margin: 52px 0 0; font-size: 58px; line-height: 1.14; letter-spacing: -.045em; font-weight: 800; }
+  h1 span { background: linear-gradient(112deg, #4338ca 4%, #6366f1 48%, #8b8ff8 82%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { margin-top: 22px; font-size: 16.5px; line-height: 1.75; color: #4b5260; width: 480px; }
+  .tags { position: absolute; left: 72px; bottom: 54px; display: flex; gap: 8px; }
+  .tags span { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.72);
+    font-size: 11.5px; color: var(--text-2); }
+
+  .shot { position: absolute; right: 48px; top: 96px; width: 590px; }
+  .shot .browser { transform: rotate(-1.4deg); }
+  .browser-bar .url { min-width: 180px; font-size: 10px; }
+  .viewport { height: 330px; overflow: hidden; background: #f6f7f9; }
+  .viewport img { width: 100%; height: auto; }
+  .chip-float { position: absolute; left: -30px; bottom: 26px; display: flex; align-items: center; gap: 10px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px;
+    box-shadow: 0 20px 40px -22px rgba(16,24,40,.4); }
+  .chip-float .ic { width: 32px; height: 32px; border-radius: 9px; background: #ecfdf5; color: #047857;
+    display: grid; place-items: center; font-size: 14px; }
+  .chip-float strong { display: block; font-size: 12.5px; line-height: 1.3; }
+  .chip-float em { display: block; font-style: normal; font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .domain { position: absolute; right: 54px; bottom: 54px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="grid"></div>
+
+  <div class="left">
+    <div class="brand">
+      <span class="mark">
+        <svg viewBox="0 0 24 24"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg>
+      </span>
+      <span><strong>物品盒</strong><em>PersonalBox</em></span>
+    </div>
+
+    <h1>让每一件物品，<br><span>都有归处。</span></h1>
+    <p class="sub">开源自托管的个人物品资产管理。<br>买过的、保修中的、放在哪儿的，一处收纳。</p>
+  </div>
+
+  <div class="shot">
+    <div class="browser">
+      <div class="browser-bar">
+        <i></i><i></i><i></i>
+        <div class="url"><span class="lock">●</span>box.home.lan</div>
+      </div>
+      <div class="viewport"><img src="src/screenshot-light.png" alt=""></div>
+    </div>
+    <div class="chip-float">
+      <span class="ic">◈</span>
+      <span><strong>Go + SQLite 单文件</strong><em>≈ 23 MB 镜像 · ≈ 6 MB 内存</em></span>
+    </div>
+  </div>
+
+  <div class="tags">
+    <span>Go 1.24</span><span>SQLite 内嵌</span><span>Docker 多架构</span><span>MIT 开源</span><span>无 CDN 依赖</span>
+  </div>
+  <div class="domain">personalbox.vercel.app</div>
+</body>
+</html>

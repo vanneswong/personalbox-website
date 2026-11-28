@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物品盒 PersonalBox — 自托管的个人物品管理应用</title>
+<meta name="description" content="物品盒（PersonalBox）是开源的轻量个人物品管理应用：Go + SQLite 单文件，记录购买价格、保修期、存放位置、序列号与照片，支持全字段搜索、资产统计与 60 天保修提醒。Docker 一条命令部署到 NAS、家庭服务器或树莓派。">
+<meta name="keywords" content="物品盒,PersonalBox,个人物品管理,家庭资产管理,物品清单,保修提醒,自托管,NAS 应用,Docker,Go,SQLite,开源">
+<meta name="author" content="PersonalBox">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://personalbox.vercel.app/">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/css/site.css" as="style">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("pb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="物品盒 · PersonalBox">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="物品盒 PersonalBox — 让每一件物品，都有归处">
+<meta property="og:description" content="Go + SQLite 单文件自托管应用：记录物品的购买、保修、位置与照片，全字段搜索、资产统计、60 天保修提醒。Docker 一条命令部署到 NAS / 树莓派。">
+<meta property="og:url" content="https://personalbox.vercel.app/">
+<meta property="og:image" content="https://personalbox.vercel.app/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="物品盒 PersonalBox — 让每一件物品，都有归处">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="物品盒 PersonalBox — 自托管的个人物品资产管理">
+<meta name="twitter:description" content="Go + SQLite 单文件，记录购买、保修、位置与照片；全字段搜索与资产统计。Docker 一条命令部署。">
+<meta name="twitter:image" content="https://personalbox.vercel.app/assets/img/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://personalbox.vercel.app/#website",
+      "url": "https://personalbox.vercel.app/",
+      "name": "物品盒 PersonalBox",
+      "alternateName": "PersonalBox",
+      "description": "开源自托管的个人物品与家庭资产管理应用，Go + SQLite 单文件实现。",
+      "inLanguage": "zh-CN",
+      "publisher": { "@id": "https://personalbox.vercel.app/#org" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://personalbox.vercel.app/#org",
+      "name": "PersonalBox",
+      "url": "https://personalbox.vercel.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://personalbox.vercel.app/assets/img/logo.svg"
+      },
+      "sameAs": [
+        "https://hub.docker.com/r/fangxu8092/personalbox"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://personalbox.vercel.app/#app",
+      "name": "物品盒（PersonalBox）",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "个人物品与家庭资产管理",
+      "operatingSystem": "Linux, Docker, macOS, Windows",
+      "softwareVersion": "1.0.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://personalbox.vercel.app/",
+      "description": "自托管的个人物品资产管理 Web 应用。Go 1.24 编写，前端资源内嵌，SQLite 存储，单文件 Docker 镜像约 23 MB，空闲内存约 6 MB。",
+      "image": "https://personalbox.vercel.app/assets/img/hero-light.png",
+      "screenshot": "https://personalbox.vercel.app/assets/img/hero-light.png",
+      "softwareRequirements": "Docker 20.10+，支持 linux/amd64、linux/arm64、linux/arm/v7",
+      "memoryRequirements": "建议 256 MB（空闲约 6 MB）",
+      "fileSize": "23MB",
+      "installUrl": "https://personalbox.vercel.app/deploy",
+      "softwareHelp": "https://personalbox.vercel.app/faq",
+      "downloadUrl": "https://hub.docker.com/r/fangxu8092/personalbox",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY",
+        "availability": "https://schema.org/InStock"
+      },
+      "featureList": [
+        "物品档案：名称、分类、品牌型号、数量、单价、购入日期、保修期、存放位置、序列号、标签、备注、照片",
+        "全字段搜索与分类、状态、价格、购入时间筛选排序",
+        "资产总值、分类统计与 60 天内保修到期提醒",
+        "在用、收纳、借出、闲置、已出售、已丢弃六种状态",
+        "图片上传、深色主题、手机与平板自适应、详情深链",
+        "CSV 导出与整目录备份",
+        "可选单密码登录与 HMAC 签名会话"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+      <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="/features">功能</a>
+      <a href="/deploy">部署</a>
+      <a href="/tech">技术</a>
+      <a href="/api">API</a>
+      <a href="/faq">常见问题</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" data-theme-btn type="button" aria-label="切换深浅色">
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/deploy">开始部署</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="打开导航菜单">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ==================== hero ==================== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-badge"><b>v1.0</b> 自托管 · 开源 · 单文件 <span class="dot" aria-hidden="true"></span> MIT</p>
+          <h1 class="display" id="hero-title">让每一件物品，<br><span class="grad">都有归处。</span></h1>
+          <p class="hero-sub">物品盒（PersonalBox）是一款轻量的<strong>个人物品资产管理</strong>应用。用 Go + SQLite 写成单个可执行文件，记录购买、保修、存放位置与照片——数据只放在你自己的服务器里。</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="/deploy">
+              开始部署
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="/features">浏览功能</a>
+          </div>
+          <div class="hero-meta">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>≈ 23 MB 镜像</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 10h8M8 14h5"/></svg>≈ 6 MB 空闲内存</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>amd64 · arm64 · armv7</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <picture class="theme-light-only hero-pic">
+            <source media="(max-width: 620px)" srcset="/assets/img/app/screenshot-mobile.png">
+            <img src="/assets/img/hero-light.png" width="1500" height="1050" fetchpriority="high" decoding="async" alt="物品盒 PersonalBox 网页界面：顶部是物品总数、资产总值、分类数与保修到期统计，左侧是分类和状态筛选，右侧是带 emoji 缩略图的物品卡片。">
+          </picture>
+          <picture class="theme-dark-only hero-pic">
+            <source media="(max-width: 620px)" srcset="/assets/img/app/screenshot-mobile.png">
+            <img src="/assets/img/hero-dark.png" width="1500" height="1050" loading="lazy" decoding="async" alt="物品盒 PersonalBox 深色模式界面：同样的物品清单在深色主题下的显示效果。">
+          </picture>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 30 秒了解 ==================== -->
+  <section class="section tight" aria-labelledby="tldr-title">
+    <div class="wrap">
+      <div class="tldr reveal">
+        <span class="tag">30 秒了解</span>
+        <p id="tldr-title"><b>物品盒（PersonalBox）是一个可自托管的个人物品管理 Web 应用。</b>它把家里的数码、家电、工具、书籍与收藏品登记成结构化档案，提供全字段搜索、六种状态、资产总值统计和 60 天保修提醒。</p>
+        <p>整个应用是一个约 23 MB 的 Docker 镜像：Go 1.24 编写、前端资源直接内嵌进二进制、数据保存在一个 SQLite 文件与 <code>photos/</code> 目录里。备份就是拷贝 <code>/data</code>，迁移就是把这个目录搬到另一台机器。</p>
+      </div>
+
+      <div class="stats mt-l reveal">
+        <div class="stat"><b>≈ 23<small>MB</small></b><span>压缩后的多架构镜像</span></div>
+        <div class="stat"><b>≈ 6<small>MB</small></b><span>空闲时的内存占用</span></div>
+        <div class="stat"><b>3<small>种</small></b><span>amd64 / arm64 / armv7</span></div>
+        <div class="stat"><b>100<small>%</small></b><span>数据留在自己的硬盘</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 功能 ==================== -->
+  <section class="section paneled" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">核心功能</span>
+        <h2 id="features-title">一张清单，装下所有细节</h2>
+        <p class="lede">不是备忘录：购买信息、保修期限、存放位置与照片都在一处，随手可查，随时可算。</p>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card feature-card reveal">
+          <div class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h9.5L19 9v10.5H5z"/><path d="M14 4.5V9h5M8.5 13h7M8.5 16.5h4.5"/></svg></div>
+          <h3>完整的物品档案</h3>
+          <p>名称、分类、品牌 / 型号、数量、单价、购入日期、保修至、存放位置、序列号、标签、备注与照片，一次登记，长期可查。</p>
+          <div class="tags"><span class="tag">12+ 字段</span><span class="tag">单价自动汇总</span></div>
+          <a class="link-arrow card-link" href="/features#profile">了解字段 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+
+        <article class="card feature-card reveal">
+          <div class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg></div>
+          <h3>一个框，搜遍全部</h3>
+          <p>名称、品牌、型号、标签、位置、序列号、备注与分类，八类字段同时匹配；再按分类、状态、价格与购入时间筛选排序。</p>
+          <div class="tags"><span class="tag">全字段</span><span class="tag">/ 快捷键</span></div>
+          <a class="link-arrow card-link" href="/features#search">搜索能力 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+
+        <article class="card feature-card reveal">
+          <div class="icon-tile warn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 20 20H4z"/><path d="M12 9.5v4.5M12 17h.01"/></svg></div>
+          <h3>保修不会再被忘记</h3>
+          <p>首页直接提示未来 60 天内到期的物品，点一下就能筛出清单。已出售、已丢弃的物品会自动排除，不打扰。</p>
+          <div class="tags"><span class="tag">60 天窗口</span><span class="tag">一键筛选</span></div>
+          <a class="link-arrow card-link" href="/features#warranty">提醒逻辑 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+
+        <article class="card feature-card reveal">
+          <div class="icon-tile ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="18.5" cy="17.5" r="2.5"/></svg></div>
+          <h3>六种状态，谁借走了？</h3>
+          <p>在用、收纳、借出、闲置、已出售、已丢弃。物品是放在书房、借给朋友，还是已经出掉，一眼就能看清。</p>
+          <div class="tags"><span class="tag">状态筛选</span><span class="tag">统计排除</span></div>
+          <a class="link-arrow card-link" href="/features#status">状态说明 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+
+        <article class="card feature-card reveal">
+          <div class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5.5 17 4.5-4 3 2.5 3-2.5 3 4"/></svg></div>
+          <h3>照片与详情深链</h3>
+          <p>每件物品都可以附带实物照片；详情页支持 <code>#i12</code> 形式的深链，收藏或分享链接就能直接打开那件物品。</p>
+          <div class="tags"><span class="tag">JPG / PNG / WebP / GIF</span><span class="tag">≤ 8 MB</span></div>
+          <a class="link-arrow card-link" href="/features#photos">图片规则 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+
+        <article class="card feature-card reveal">
+          <div class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4.5 17v3h15v-3"/></svg></div>
+          <h3>导出与备份，不锁定</h3>
+          <p>一键导出 CSV，Excel 或 Numbers 直接打开；所有数据都在 <code>/data</code> 里，压缩拷贝即完成备份，没有私有云同步。</p>
+          <div class="tags"><span class="tag">CSV</span><span class="tag">纯文件存储</span></div>
+          <a class="link-arrow card-link" href="/features#export">导出格式 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 详情 ==================== -->
+  <section class="section" aria-labelledby="detail-title">
+    <div class="wrap">
+      <div class="split">
+        <div class="split-media reveal">
+          <img src="/assets/img/detail.png" width="1500" height="1035" loading="lazy" decoding="async" alt="物品盒的物品详情侧栏：显示 MacBook Pro 14 的照片、分类、保修剩余天数、状态、购入价格、数量、存放位置、购入日期、品牌、型号、序列号与最后更新时间。">
+        </div>
+        <div class="split-copy reveal">
+          <span class="eyebrow">物品详情</span>
+          <h2 id="detail-title">需要的信息，都在同一屏</h2>
+          <p>点开任意一张卡片，右侧滑出详情：照片、分类、状态、价格、购买日期、保修剩余天数、存放位置和序列号排在一起，不用来回切换页面。</p>
+          <ul class="checks">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>保修倒计时</b>：显示剩余天数与具体到期日。</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>价格 × 数量</b>：自动计入资产总值，无需手工计算。</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>可编辑、可删除</b>：修改字段后立即同步到统计与搜索。</span></li>
+          </ul>
+          <p class="mt-m"><a class="link-arrow" href="/features#profile">查看完整字段列表 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        </div>
+      </div>
+
+      <div class="split reverse">
+        <div class="split-media reveal">
+          <img src="/assets/img/phone.png" width="720" height="1140" loading="lazy" decoding="async" alt="物品盒在手机上的界面：统计卡片两列排列，分类与状态可横向滑动，物品以两列卡片展示。">
+        </div>
+        <div class="split-copy reveal">
+          <span class="eyebrow">手机 · 平板 · 桌面</span>
+          <h2>在沙发上也能翻清单</h2>
+          <p>前端是原生 HTML / CSS / JS，没有构建步骤，也没有外部 CDN。同一个地址在电脑、平板和手机上都能顺手使用，还可以「添加到主屏幕」当作轻应用。</p>
+          <ul class="checks">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>深浅色主题</b>：跟随系统，也可手动切换。</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>自适应布局</b>：窄屏自动切换为两列卡片与横向筛选条。</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>按 <code>/</code> 聚焦搜索</b>：键盘党不用去点输入框。</span></li>
+          </ul>
+          <p class="mt-m"><a class="link-arrow" href="/features#experience">体验细节 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 引用 ==================== -->
+  <section class="section tight paneled">
+    <div class="wrap-narrow">
+      <div class="quote reveal">
+        <blockquote>物品不该消失在抽屉里。<br>它们应该<em>被记得</em>——买了多久、还在不在保修、到底放在哪儿。</blockquote>
+        <cite>物品盒 · 设计初衷</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 技术 ==================== -->
+  <section class="section" id="tech" aria-labelledby="tech-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">技术选择</span>
+        <h2 id="tech-title">小，但不将就</h2>
+        <p class="lede">适合长期运行在低功耗设备上的自托管服务：一个二进制、一个数据库文件、一组静态资源，没有额外中间件。</p>
+      </div>
+
+      <figure class="figure reveal">
+        <img src="/assets/img/architecture.png" width="1800" height="948" loading="lazy" decoding="async" alt="架构图：浏览器经可选的反向代理访问 personalbox 单进程，进程内包含内嵌静态资源、REST API、HMAC 会话与图片校验，数据写入 /data 下的 SQLite 数据库与 photos 目录。">
+        <figcaption>一次请求的完整路径：浏览器 → 反向代理（可选）→ Go 单进程 → SQLite 数据卷。</figcaption>
+      </figure>
+
+      <div class="grid grid-4 mt-l">
+        <div class="card reveal">
+          <span class="kicker">01</span>
+          <h3 class="mt-s">前端内嵌</h3>
+          <p>用 Go <code>embed</code> 把 HTML / CSS / JS 打进二进制，部署时不会漏文件，也没有 Node 构建链。</p>
+        </div>
+        <div class="card reveal">
+          <span class="kicker">02</span>
+          <h3 class="mt-s">纯 Go SQLite</h3>
+          <p>使用 <code>modernc.org/sqlite</code>，无需 CGO。交叉编译简单，ARM 设备上也能稳定构建与运行。</p>
+        </div>
+        <div class="card reveal">
+          <span class="kicker">03</span>
+          <h3 class="mt-s">三架构镜像</h3>
+          <p><code>linux/amd64</code>、<code>arm64</code>、<code>armv7</code> 均已实测运行，树莓派 3/4 也能直接拉取。</p>
+        </div>
+        <div class="card reveal">
+          <span class="kicker">04</span>
+          <h3 class="mt-s">默认更安全</h3>
+          <p>可选密码登录、HMAC 签名 Cookie、CSP 与上传类型校验；容器以 uid 10001 运行。</p>
+        </div>
+      </div>
+      <p class="center mt-l"><a class="btn btn-ghost" href="/tech">阅读技术架构 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- ==================== 部署 ==================== -->
+  <section class="section paneled" id="deploy-quick" aria-labelledby="quick-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">快速开始</span>
+        <h2 id="quick-title">三条命令，住进你的服务器</h2>
+        <p class="lede">只需要 Docker。镜像会自动选择当前机器的架构，首次启动会建库并写入八个默认分类。</p>
+      </div>
+
+      <div class="split" style="align-items:start">
+        <div class="steps reveal">
+          <div class="step">
+            <div class="step-body">
+              <h3>设置访问密码</h3>
+              <p>密码留空表示不启用登录，只建议在内网或反向代理之后这样用。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-body">
+              <h3>启动容器</h3>
+              <p>把数据目录挂到命名卷，容器重启后数据仍在。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-body">
+              <h3>打开 <code>http://服务器IP:8080</code></h3>
+              <p>建议再配一个 Caddy / Nginx 反向代理与 HTTPS，然后添加第一件物品。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="code dark reveal">
+          <div class="code-head">
+            <span>docker run</span>
+            <button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button>
+          </div>
+<pre><code><span class="k">docker run</span> -d \
+  --name personalbox \
+  --restart unless-stopped \
+  -p 8080:8080 \
+  -e APP_PASSWORD=<span class="s">'换成你的密码'</span> \
+  -e APP_SECRET=<span class="s">'一串随机字符'</span> \
+  -e TZ=Asia/Shanghai \
+  -v personalbox-data:/data \
+  --memory=256m \
+  fangxu8092/personalbox:latest</code></pre>
+        </div>
+      </div>
+
+      <figure class="figure mt-l reveal">
+        <img src="/assets/img/deploy-paths.png" width="1740" height="930" loading="lazy" decoding="async" alt="部署方式示意图：docker run、docker compose 与 bind mount 三种方式最终使用同一个多架构镜像，数据统一落在 /data 目录。">
+        <figcaption>三种启动方式，同一个镜像、同一个数据目录。<a href="/deploy">查看完整部署指南 →</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ==================== 适合谁 ==================== -->
+  <section class="section" aria-labelledby="who-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">适用场景</span>
+        <h2 id="who-title">为长期自托管而设计</h2>
+        <p class="lede">如果你有一台常年开着的设备，并且希望数据留在自己手里，它会很合适。</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card reveal">
+          <div class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="1.6"/><rect x="3.5" y="13" width="17" height="7" rx="1.6"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg></div>
+          <h3 class="mt-s">NAS 用户</h3>
+          <p>群晖、威联通或自建 NAS 上跑一个容器，家里所有设备都能访问，数据跟着 NAS 一起备份。</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M10 2.8v3.7M14 2.8v3.7M10 17.5v3.7M14 17.5v3.7M2.8 10h3.7M2.8 14h3.7M17.5 10h3.7M17.5 14h3.7"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx=".6"/></svg></div>
+          <h3 class="mt-s">树莓派 / 小主机</h3>
+          <p>armv7 与 arm64 镜像已实测；空闲内存约 6 MB，和老设备一起跑也不抢资源。</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg></div>
+          <h3 class="mt-s">认真记账的人</h3>
+          <p>想知道这些年买了什么、值多少钱、保修还剩多久。CSV 随时导出，交给表格继续分析。</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="2.2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v2.8"/></svg></div>
+          <h3 class="mt-s">隐私敏感者</h3>
+          <p>没有账号体系、没有云同步、没有遥测。数据就是硬盘上的一个数据库和一堆图片。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 常见问题 ==================== -->
+  <section class="section paneled" aria-labelledby="faq-title">
+    <div class="wrap-narrow">
+      <div class="section-head reveal">
+        <span class="eyebrow">常见问题</span>
+        <h2 id="faq-title">开始之前，可能想知道</h2>
+      </div>
+      <div class="reveal">
+        <details class="qa">
+          <summary>需要懂 Linux 或会写代码吗？</summary>
+          <div class="qa-body"><p>只需要会复制一条 <code>docker run</code> 或 <code>docker compose up -d</code>。镜像里已经包含全部依赖，不需要安装 Go、Node 或数据库。想自定义域名和 HTTPS 时，再配一个反向代理即可。</p></div>
+        </details>
+        <details class="qa">
+          <summary>数据存在哪里？怎么备份？</summary>
+          <div class="qa-body"><p>所有数据都在容器的 <code>/data</code> 目录：<code>personalbox.db</code>（SQLite）、运行时可能出现的 <code>-wal</code> 文件，以及 <code>photos/</code> 图片目录。停止容器后把整个目录打包即可；恢复时解压回同一个位置。</p></div>
+        </details>
+        <details class="qa">
+          <summary>能放到公网吗？</summary>
+          <div class="qa-body"><p>可以，但请务必设置 <code>APP_PASSWORD</code> 和一个随机的 <code>APP_SECRET</code>，并通过反向代理启用 HTTPS。更稳妥的做法是只在内网或 VPN 中访问，公网不直接暴露端口。</p></div>
+        </details>
+        <details class="qa">
+          <summary>支持多人或团队使用吗？</summary>
+          <div class="qa-body"><p>它是一个单用户应用：只区分「登录 / 未登录」，没有多账号与权限模型。家庭成员共用同一个密码即可，适合个人或一个家庭使用。</p></div>
+        </details>
+      </div>
+      <p class="center mt-l"><a class="link-arrow" href="/faq">查看全部常见问题 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- ==================== CTA ==================== -->
+  <section class="cta-band" aria-labelledby="cta-title">
+    <div class="wrap">
+      <h2 id="cta-title">把清单，交给自己</h2>
+      <p>一个容器、一个数据目录、一份 CSV 导出。没有订阅，也没有「服务即将关闭」的邮件。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="/deploy">查看部署指南 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="/tech">技术细节</a>
+      </div>
+      <div class="hero-meta">
+        <span>MIT 许可</span>
+        <span>Docker Hub：fangxu8092/personalbox</span>
+        <span>腾讯云镜像仓库同步提供</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+          <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+        </a>
+        <p>轻量的个人物品资产管理。Go + SQLite 单文件，自托管在家里的服务器、NAS 或树莓派上。</p>
+        <div class="footer-badges">
+          <span class="tag">Go 1.24</span><span class="tag">SQLite</span><span class="tag">MIT</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3>产品</h3>
+        <a href="/features">功能一览</a>
+        <a href="/features#search">搜索与筛选</a>
+        <a href="/features#warranty">保修提醒</a>
+        <a href="/api">API 参考</a>
+      </div>
+      <div class="footer-col">
+        <h3>部署</h3>
+        <a href="/deploy">快速开始</a>
+        <a href="/deploy#compose">Docker Compose</a>
+        <a href="/deploy#backup">备份与恢复</a>
+        <a href="/faq">常见问题</a>
+      </div>
+      <div class="footer-col">
+        <h3>资源</h3>
+        <a href="https://hub.docker.com/r/fangxu8092/personalbox" target="_blank" rel="noopener">Docker Hub</a>
+        <a href="/tech">技术架构</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/sitemap.xml">站点地图</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> PersonalBox · 以 MIT 许可证开源</span>
+      <span>Go + SQLite 构建 · 内容更新于 <time datetime="2026-11-28">2026-11-28</time></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

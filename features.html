@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>功能详解 — 物品档案、搜索与保修提醒 · 物品盒</title>
+<meta name="description" content="物品盒功能详解：12+ 物品字段、8 类字段全字段搜索、分类状态价格筛选、资产总值统计、60 天保修到期提醒、六种物品状态、自定义分类、图片上传、CSV 导出与深色主题。">
+<meta name="keywords" content="物品管理功能,物品档案,保修提醒,资产统计,物品搜索,物品状态,CSV 导出,自托管物品管理">
+<meta name="author" content="PersonalBox">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://personalbox.vercel.app/features">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("pb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="物品盒 · PersonalBox">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="功能详解 — 物品档案、搜索与保修提醒 · 物品盒">
+<meta property="og:description" content="从 12+ 字段的物品档案，到全字段搜索、资产统计与 60 天保修提醒，看看物品盒能帮你记住什么。">
+<meta property="og:url" content="https://personalbox.vercel.app/features">
+<meta property="og:image" content="https://personalbox.vercel.app/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="物品盒 PersonalBox 功能一览">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="功能详解 · 物品盒 PersonalBox">
+<meta name="twitter:description" content="物品档案、全字段搜索、资产统计、60 天保修提醒、六种状态与 CSV 导出。">
+<meta name="twitter:image" content="https://personalbox.vercel.app/assets/img/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://personalbox.vercel.app/#org",
+      "name": "PersonalBox",
+      "url": "https://personalbox.vercel.app/",
+      "logo": "https://personalbox.vercel.app/assets/img/logo.svg"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://personalbox.vercel.app/" },
+        { "@type": "ListItem", "position": 2, "name": "功能", "item": "https://personalbox.vercel.app/features" }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://personalbox.vercel.app/features#article",
+      "headline": "物品盒功能详解：物品档案、搜索、保修提醒与导出",
+      "description": "物品盒（PersonalBox）的完整功能说明，包括物品字段、全字段搜索、资产统计、60 天保修提醒、状态跟踪、分类、图片、CSV 导出与界面细节。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-11-28",
+      "author": { "@id": "https://personalbox.vercel.app/#org" },
+      "publisher": { "@id": "https://personalbox.vercel.app/#org" },
+      "mainEntityOfPage": "https://personalbox.vercel.app/features",
+      "about": { "@id": "https://personalbox.vercel.app/#app" },
+      "proficiencyLevel": "Beginner",
+      "keywords": "物品档案, 全字段搜索, 资产统计, 保修提醒, 物品状态, CSV 导出"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+      <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="/features" aria-current="page">功能</a>
+      <a href="/deploy">部署</a>
+      <a href="/tech">技术</a>
+      <a href="/api">API</a>
+      <a href="/faq">常见问题</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" data-theme-btn type="button" aria-label="切换深浅色">
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/deploy">开始部署</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="打开导航菜单">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span aria-current="page">功能</span>
+      </nav>
+      <span class="eyebrow">功能详解</span>
+      <h1>把物品管清楚的<br>每一个细节</h1>
+      <p class="lede">从第一次登记到最后一次导出，物品盒只做一件事：<br>让你随时知道「有什么、值多少、在哪儿、还能不能保修」。</p>
+      <div class="page-meta">
+        <span>字段 <b>12+</b></span>
+        <span>搜索范围 <b>8 类字段</b></span>
+        <span>状态 <b>6 种</b></span>
+        <span>更新于 <b><time datetime="2026-11-28">2026-11-28</time></b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="doc-layout">
+        <aside class="toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <a href="#profile">物品档案</a>
+          <a href="#search">搜索与筛选</a>
+          <a href="#warranty">资产与保修提醒</a>
+          <a href="#status">状态跟踪</a>
+          <a href="#categories">分类自定义</a>
+          <a href="#photos">图片记录</a>
+          <a href="#export">导出与备份</a>
+          <a href="#experience">界面与细节</a>
+          <a href="#security">登录与安全</a>
+          <a href="#limits">已知边界</a>
+        </aside>
+
+        <div class="doc-body">
+
+          <section id="profile">
+            <h2>物品档案：12+ 个字段，够用就好</h2>
+            <p>每件物品是一张档案卡。除了名称之外，其余字段都可以留空——先记下来，之后再慢慢补。表单里没有必填项轰炸，只有真正会用到的那几项。</p>
+            <figure class="figure">
+              <div class="frame">
+                <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>box.home.lan/#i12</span></div>
+                <img src="/assets/img/app/screenshot-detail.png" width="1440" height="900" loading="lazy" decoding="async" alt="物品详情界面：MacBook Pro 14 的照片、分类、保修剩余天数、状态、购入价格、数量、存放位置、购入日期、品牌、型号、序列号与更新时间。">
+              </div>
+              <figcaption>物品详情：照片、保修倒计时与关键字段在同一屏。深色主题下同样清晰。</figcaption>
+            </figure>
+            <div class="table-wrap mt-m">
+              <table>
+                <caption class="small muted" style="caption-side:bottom;padding:10px 18px;text-align:left">字段与存储方式来自 SQLite 表 <code>items</code>。</caption>
+                <thead><tr><th>字段</th><th>说明</th><th>示例</th></tr></thead>
+                <tbody>
+                  <tr><td>名称</td><td>物品名称，唯一必填项</td><td>MacBook Pro 14</td></tr>
+                  <tr><td>分类</td><td>关联自定义分类，可留空</td><td>数码电子</td></tr>
+                  <tr><td>品牌 / 型号</td><td>两个独立文本字段</td><td>Apple · M3 Pro 18G</td></tr>
+                  <tr><td>数量</td><td>整数，默认 1，参与总值计算</td><td>1</td></tr>
+                  <tr><td>单价</td><td>以「分」存储，界面按元显示</td><td>15999.00</td></tr>
+                  <tr><td>购入日期</td><td>日期，用于按时间排序</td><td>2024-03-15</td></tr>
+                  <tr><td>保修至</td><td>日期，参与 60 天到期提醒</td><td>2026-11-20</td></tr>
+                  <tr><td>存放位置</td><td>自由文本，可搜索</td><td>书房桌面 / 储物间 A 箱</td></tr>
+                  <tr><td>序列号</td><td>自由文本，可搜索</td><td>C02XYZ123</td></tr>
+                  <tr><td>标签</td><td>逗号分隔，可搜索</td><td>办公, 苹果, 常用</td></tr>
+                  <tr><td>备注</td><td>长文本，记录配件、维修等</td><td>附 96W 充电器</td></tr>
+                  <tr><td>照片</td><td>单张图片，≤ 8 MB</td><td>JPG / PNG / WebP / GIF</td></tr>
+                  <tr><td>状态</td><td>六种预设状态之一</td><td>在用</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>
+              <div><b>关于金额精度：</b>单价在数据库中以整数「分」保存（<code>price_cents</code>），资产统计时再按元展示，避免浮点累加误差。</div>
+            </div>
+          </section>
+
+          <section id="search">
+            <h2>搜索与筛选：一个输入框，八个字段</h2>
+            <p>按下 <code>/</code> 聚焦搜索框，输入任意关键词。搜索不区分大小写，同时匹配下列八个字段，其中分类名称也会参与匹配。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>搜索范围</th><th>典型用法</th></tr></thead>
+                <tbody>
+                  <tr><td>名称</td><td>输入「iPad」找到所有相关物品</td></tr>
+                  <tr><td>品牌</td><td>输入「Apple」「宜家」</td></tr>
+                  <tr><td>型号</td><td>输入「M3 Pro」「SM-SF48」</td></tr>
+                  <tr><td>标签</td><td>输入「露营」「办公」</td></tr>
+                  <tr><td>存放位置</td><td>输入「书房」「A 箱」</td></tr>
+                  <tr><td>序列号</td><td>输入完整或部分序列号</td></tr>
+                  <tr><td>备注</td><td>输入配件、维修记录里的词</td></tr>
+                  <tr><td>分类名称</td><td>输入「数码」直接筛出该分类</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-m">搜索结果还可以继续叠加筛选与排序：</p>
+            <div class="two-col mt-s">
+              <ul>
+                <li><b>筛选</b>：分类、状态、60 天内保修到期。</li>
+                <li><b>排序</b>：最近更新（默认）、价格从高到低、价格从低到高、名称、购入时间。</li>
+                <li><b>视图</b>：网格卡片或紧凑列表。</li>
+                <li><b>上限</b>：单次查询最多返回 1000 条记录。</li>
+              </ul>
+              <div class="code">
+                <div class="code-head"><span>查询示例</span></div>
+                <pre><code><span class="c"># 搜索「露营」，只看「在用」，按价格降序</span>
+GET /api/items?q=露营&amp;status=in_use&amp;sort=price_desc
+
+<span class="c"># 只看 60 天内保修到期的物品</span>
+GET /api/items?warranty=soon</code></pre>
+              </div>
+            </div>
+            <p class="mt-m"><a class="link-arrow" href="/api#items">查看 API 查询参数 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+          </section>
+
+          <section id="warranty">
+            <h2>资产概览与 60 天保修提醒</h2>
+            <p>首页顶部四张统计卡片是每天的「仪表盘」：物品总数、资产总值、分类数量，以及未来 60 天内保修到期的件数。点击保修卡片即可直接筛出这批物品。</p>
+            <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              <div class="stat"><b>13<small>件</small></b><span>物品总数</span></div>
+              <div class="stat"><b>¥35,197</b><span>资产总值 = Σ 单价 × 数量</span></div>
+              <div class="stat"><b>8<small>个</small></b><span>分类数量</span></div>
+              <div class="stat"><b>3<small>件</small></b><span>60 天内保修到期</span></div>
+            </div>
+            <h3>提醒的判定规则</h3>
+            <ul>
+              <li>仅统计 <b>保修至</b> 不为空、且日期落在「今天 ~ 今天 + 60 天」之间的物品。</li>
+              <li><b>已出售</b>与<b>已丢弃</b>的物品自动排除，不会出现在提醒与总值里。</li>
+              <li>详情页会显示「保修还剩 N 天（至 YYYY-MM-DD）」，过期后不再计入提醒。</li>
+              <li>资产总值按 <code>单价 × 数量</code> 汇总，金额以分为单位计算。</li>
+            </ul>
+            <div class="callout warn mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 20H4z"/><path d="M12 9.5v4.5M12 17h.01"/></svg>
+              <div><b>60 天窗口目前是固定值</b>，没有开放配置项。如果需要更长的提前量，可以在源码 <code>store.go</code> 中调整 <code>AddDate(0, 0, 60)</code> 后重新编译。</div>
+            </div>
+          </section>
+
+          <section id="status">
+            <h2>六种状态：东西到底在哪</h2>
+            <p>状态是物品盒里最常被使用的筛选维度。它不只是一个标签，也影响统计与提醒的口径。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>状态</th><th>含义</th><th>典型场景</th></tr></thead>
+                <tbody>
+                  <tr><td>在用</td><td>正在日常使用</td><td>桌上的电脑、常用的水杯</td></tr>
+                  <tr><td>收纳</td><td>收起来暂不使用</td><td>换季衣物、备用线材</td></tr>
+                  <tr><td>借出</td><td>借给了别人</td><td>借给同事的投影仪</td></tr>
+                  <tr><td>闲置</td><td>不再使用但还没处理</td><td>旧手机、重复的厨具</td></tr>
+                  <tr><td>已出售</td><td>已经卖出</td><td>二手出掉的相机</td></tr>
+                  <tr><td>已丢弃</td><td>损坏或丢弃</td><td>坏掉的充电头</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-m">左侧边栏会实时显示每种状态的件数；「全部物品」与各分类同样带计数。已出售 / 已丢弃的物品仍保留在库中，方便回查历史，但不计入资产总值与保修提醒。</p>
+          </section>
+
+          <section id="categories">
+            <h2>分类：图标、颜色、顺序都能改</h2>
+            <p>首次启动会写入八个默认分类，之后再按自己的习惯增删改。分类名称唯一，删除分类不会删除物品——相关物品会自动变为「未分类」。</p>
+            <ul>
+              <li><b>默认分类</b>：数码电子、家居家电、服饰鞋包、图书文具、运动户外、工具五金、收藏爱好、其他。</li>
+              <li><b>图标</b>：任意 emoji，显示在分类名与物品缩略图上。</li>
+              <li><b>颜色</b>：十六进制色值，用于界面中的分类标识。</li>
+              <li><b>排序</b>：数字越小越靠前，可自行调整。</li>
+              <li><b>计数</b>：每个分类自动统计物品数量。</li>
+            </ul>
+            <div class="callout mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>
+              <div>分类管理入口在右上角菜单的「管理分类」。分类的增删改会实时反映到筛选栏与统计中。</div>
+            </div>
+          </section>
+
+          <section id="photos">
+            <h2>图片记录：一张照片抵一段描述</h2>
+            <p>每件物品可以附一张实物照片。上传时会根据文件头识别真实类型，而不是只看扩展名；文件名由服务端随机生成，避免路径穿越与重名。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>项目</th><th>规则</th></tr></thead>
+                <tbody>
+                  <tr><td>格式</td><td>JPG、PNG、WebP、GIF（按内容类型检测）</td></tr>
+                  <tr><td>大小</td><td>不超过 8 MB，请求体有额外上限</td></tr>
+                  <tr><td>存储</td><td><code>/data/photos/&lt;随机十六进制&gt;.&lt;ext&gt;</code></td></tr>
+                  <tr><td>访问</td><td><code>GET /uploads/{name}</code>，与主应用相同的登录保护</td></tr>
+                  <tr><td>清理</td><td>删除物品或更换照片时，旧图片会被移除</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="export">
+            <h2>导出与备份：随时能带走</h2>
+            <p>点开右上角菜单的「导出 CSV」，会下载当前全部物品（按最近更新排序）的表格文件。文件带有 UTF-8 BOM，Excel 双击打开不会出现乱码。</p>
+            <p>CSV 列包括：名称、分类、品牌、型号、数量、单价、购入日期、保修至、存放位置、序列号、标签、状态、备注。注意：<b>照片不包含在 CSV 中</b>，需要随 <code>/data/photos/</code> 一起备份。</p>
+            <div class="two-col mt-m">
+              <div class="code">
+                <div class="code-head"><span>命名卷备份</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+                <pre><code>docker run --rm \
+  -v personalbox-data:/data \
+  -v "$PWD:/backup" alpine \
+  tar czf /backup/personalbox-$(date +%F).tar.gz \
+  -C /data .</code></pre>
+              </div>
+              <div class="code">
+                <div class="code-head"><span>恢复</span><button class="copy-btn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+                <pre><code><span class="c"># 先停止容器，确保 WAL 已落盘</span>
+docker compose stop
+
+tar xzf personalbox-2026-11-28.tar.gz \
+  -C ./data</code></pre>
+              </div>
+            </div>
+            <p class="mt-m"><a class="link-arrow" href="/deploy#backup">完整的备份与迁移步骤 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+          </section>
+
+          <section id="experience">
+            <h2>界面与细节：用起来顺手很重要</h2>
+            <div class="split" style="gap:38px">
+              <div class="split-copy">
+                <p>前端是原生 HTML / CSS / JavaScript，没有构建步骤，也没有外部 CDN。整套资源内嵌在 Go 二进制里，因此断网、内网、弱网环境都能正常打开。</p>
+                <ul class="checks">
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>深色 / 浅色主题</b>：默认跟随系统，手动切换后会记住选择。</span></li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>手机 / 平板自适应</b>：窄屏自动切换布局与横向筛选条。</span></li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b><code>/</code> 快捷键</b>：任何页面按斜杠即可聚焦搜索。</span></li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>详情深链</b>：地址栏 <code>#i12</code> 直接打开 12 号物品。</span></li>
+                </ul>
+              </div>
+              <div class="split-media">
+                <img src="/assets/img/phone.png" width="720" height="1140" loading="lazy" decoding="async" alt="物品盒手机端界面：统计、分类筛选与两列物品卡片。">
+              </div>
+            </div>
+
+            <h3>深色模式</h3>
+            <p>深色主题不是简单的反色：面板、边框、阴影与强调色都单独调过，夜里看不刺眼。选择会保存在浏览器本地。</p>
+            <figure class="figure">
+              <img src="/assets/img/hero-dark.png" width="1500" height="1050" loading="lazy" decoding="async" alt="物品盒深色模式下的主界面：深色面板、靛蓝强调色与物品卡片。">
+              <figcaption>深色模式下的物品总览与卡片网格。</figcaption>
+            </figure>
+          </section>
+
+          <section id="security">
+            <h2>登录与安全：默认可控</h2>
+            <p>设置 <code>APP_PASSWORD</code> 后，所有页面与 API（除健康检查）都需要登录。会话使用 HMAC-SHA256 签名的 HttpOnly Cookie，有效期 30 天；密码比较采用常量时间比较；每次登录请求都会固定延迟约 300ms。</p>
+            <ul>
+              <li><b>可选开启</b>：不设置密码则不启用登录，适合完全隔离的内网环境。</li>
+              <li><b>HTTPS 识别</b>：检测到 TLS 或 <code>X-Forwarded-Proto: https</code> 时，Cookie 自动带 <code>Secure</code>。</li>
+              <li><b>安全响应头</b>：CSP、<code>X-Content-Type-Options</code>、<code>X-Frame-Options</code>、<code>Referrer-Policy</code> 默认开启。</li>
+              <li><b>上传校验</b>：按文件头识别图片类型，随机文件名，限制 8 MB。</li>
+              <li><b>最小权限</b>：容器以 uid 10001 运行，数据目录自动修正属主。</li>
+            </ul>
+            <p class="mt-m"><a class="link-arrow" href="/tech#security">深入安全模型 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+          </section>
+
+          <section id="limits">
+            <h2>已知边界：它不打算做什么</h2>
+            <p>明确边界比堆功能更有用。物品盒面向个人与家庭，以下是当前版本有意保留的限制：</p>
+            <ul>
+              <li><b>单用户</b>：只有登录 / 未登录两种状态，没有多账号与细粒度权限。</li>
+              <li><b>无云同步</b>：不连接任何第三方服务，多设备访问通过你自己的服务器完成。</li>
+              <li><b>无原生 App</b>：浏览器访问即可，可添加到主屏幕。</li>
+              <li><b>不支持 CSV 导入</b>：目前只能导出；批量录入需要直接操作数据库或调用 API。</li>
+              <li><b>保修窗口固定</b>：60 天，需要修改请改源码。</li>
+              <li><b>物品照片单张</b>：每件物品一张，不支持图集。</li>
+            </ul>
+            <div class="callout mt-m">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>
+              <div>这些限制大多来自「保持小」的设计取舍。如果你需要多人协作或云同步，物品盒可能不是最合适的工具。</div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap">
+      <h2>看完功能，试试装起来</h2>
+      <p>一个容器、一个数据目录。装好之后，第一件物品大约需要 30 秒。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="/deploy">部署指南 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="/faq">常见问题</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="物品盒 PersonalBox 首页">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20.5 7.6v8.8L12 21.2 3.5 16.4V7.6z"/><path d="M12 12v9.2M12 12l8.5-4.4M12 12 3.5 7.6"/></svg></span>
+          <span class="brand-text"><strong>物品盒</strong><em>PersonalBox</em></span>
+        </a>
+        <p>轻量的个人物品资产管理。Go + SQLite 单文件，自托管在家里的服务器、NAS 或树莓派上。</p>
+        <div class="footer-badges"><span class="tag">Go 1.24</span><span class="tag">SQLite</span><span class="tag">MIT</span></div>
+      </div>
+      <div class="footer-col">
+        <h3>产品</h3>
+        <a href="/features">功能一览</a>
+        <a href="/features#search">搜索与筛选</a>
+        <a href="/features#warranty">保修提醒</a>
+        <a href="/api">API 参考</a>
+      </div>
+      <div class="footer-col">
+        <h3>部署</h3>
+        <a href="/deploy">快速开始</a>
+        <a href="/deploy#compose">Docker Compose</a>
+        <a href="/deploy#backup">备份与恢复</a>
+        <a href="/faq">常见问题</a>
+      </div>
+      <div class="footer-col">
+        <h3>资源</h3>
+        <a href="https://hub.docker.com/r/fangxu8092/personalbox" target="_blank" rel="noopener">Docker Hub</a>
+        <a href="/tech">技术架构</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/sitemap.xml">站点地图</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> PersonalBox · 以 MIT 许可证开源</span>
+      <span>Go + SQLite 构建 · 内容更新于 <time datetime="2026-11-28">2026-11-28</time></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
