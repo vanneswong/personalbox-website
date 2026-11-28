@@ -76,6 +76,17 @@
       "source": "/screenshots",
       "destination": "/features",
       "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "personalbox.vercel.app"
+        }
+      ],
+      "destination": "https://personalbox.zynotes.cn/$1",
+      "permanent": true
     }
   ]
 }

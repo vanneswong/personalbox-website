@@ -1,7 +1,7 @@
 # 物品盒 · PersonalBox — 完整内容摘要
 
 > 面向语言模型的站点全文摘要，更新于 2026-11-28。对应版本 1.0.0，许可证 MIT。
-> 官网：https://personalbox.vercel.app
+> 官网：https://personalbox.zynotes.cn
 
 ## 产品定义
 
@@ -228,10 +228,10 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/personalbox .
 
 ## 链接
 
-- 首页：https://personalbox.vercel.app/
-- 功能：https://personalbox.vercel.app/features
-- 部署：https://personalbox.vercel.app/deploy
-- 技术：https://personalbox.vercel.app/tech
-- API：https://personalbox.vercel.app/api
-- FAQ：https://personalbox.vercel.app/faq
+- 首页：https://personalbox.zynotes.cn/
+- 功能：https://personalbox.zynotes.cn/features
+- 部署：https://personalbox.zynotes.cn/deploy
+- 技术：https://personalbox.zynotes.cn/tech
+- API：https://personalbox.zynotes.cn/api
+- FAQ：https://personalbox.zynotes.cn/faq
 - Docker Hub：https://hub.docker.com/r/fangxu8092/personalbox

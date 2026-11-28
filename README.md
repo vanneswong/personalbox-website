@@ -2,7 +2,7 @@
 
 物品盒（PersonalBox）的静态官方网站，纯 HTML / CSS / JS，无构建步骤，部署在 Vercel。
 
-- 生产地址（占位）：https://personalbox.vercel.app
+- 生产地址：https://personalbox.zynotes.cn
 - 页面：`index`、`features`、`deploy`、`tech`、`api`、`faq`、`404`
 - 配图：全部由 `art/` 下的 HTML 通过 Chromium 截图生成，脚本为 `scripts/render.sh`
 
@@ -16,12 +16,12 @@ python3 scripts/serve.py          # http://localhost:4173
 
 ## 修改域名
 
-站点内所有 canonical、Open Graph、JSON-LD、sitemap 与 llms.txt 都使用 `https://personalbox.vercel.app`。
-换成正式域名时，在项目根目录执行：
+站点内所有 canonical、Open Graph、JSON-LD、sitemap 与 llms.txt 都使用 `https://personalbox.zynotes.cn`。
+如果以后更换域名，在项目根目录执行：
 
 ```bash
-grep -rl 'personalbox.vercel.app' --exclude-dir=.git --exclude-dir=art . \
-  | xargs sed -i 's/personalbox\.vercel\.app/your-domain.com/g'
+grep -rl 'personalbox.zynotes.cn' --exclude-dir=.git --exclude-dir=art . \
+  | xargs sed -i 's/personalbox\.zynotes\.cn/your-domain.com/g'
 ```
 
 然后同步更新 `robots.txt`、`sitemap.xml` 与 `llms.txt` 中的地址。

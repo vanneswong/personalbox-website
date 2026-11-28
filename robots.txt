@@ -1,4 +1,4 @@
-# 物品盒 · PersonalBox — https://personalbox.vercel.app
+# 物品盒 · PersonalBox — https://personalbox.zynotes.cn
 # 全站内容欢迎搜索引擎与 AI 助手抓取与引用。
 
 User-agent: *
@@ -32,4 +32,4 @@ Allow: /
 User-agent: Bytespider
 Allow: /
 
-Sitemap: https://personalbox.vercel.app/sitemap.xml
+Sitemap: https://personalbox.zynotes.cn/sitemap.xml

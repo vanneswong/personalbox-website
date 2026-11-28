@@ -8,7 +8,7 @@
 <meta name="keywords" content="PersonalBox 部署,物品盒安装,Docker Compose,NAS 部署,树莓派 Docker,反向代理,自托管应用部署">
 <meta name="author" content="PersonalBox">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-<link rel="canonical" href="https://personalbox.vercel.app/deploy">
+<link rel="canonical" href="https://personalbox.zynotes.cn/deploy">
 <meta name="theme-color" content="#f6f7f9">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -21,15 +21,15 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="部署指南 — 用 Docker 装好物品盒">
 <meta property="og:description" content="三条命令部署到 NAS、家庭服务器或树莓派；含 Compose、bind mount、HTTPS、备份与排错。">
-<meta property="og:url" content="https://personalbox.vercel.app/deploy">
-<meta property="og:image" content="https://personalbox.vercel.app/assets/img/og.png">
+<meta property="og:url" content="https://personalbox.zynotes.cn/deploy">
+<meta property="og:image" content="https://personalbox.zynotes.cn/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="物品盒 PersonalBox 部署指南">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="部署指南 · 物品盒 PersonalBox">
 <meta name="twitter:description" content="Docker 一条命令部署到 NAS / 家庭服务器 / 树莓派，含备份、HTTPS 与排错。">
-<meta name="twitter:image" content="https://personalbox.vercel.app/assets/img/og.png">
+<meta name="twitter:image" content="https://personalbox.zynotes.cn/assets/img/og.png">
 
 <script type="application/ld+json">
 {
@@ -37,21 +37,21 @@
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://personalbox.vercel.app/#org",
+      "@id": "https://personalbox.zynotes.cn/#org",
       "name": "PersonalBox",
-      "url": "https://personalbox.vercel.app/",
-      "logo": "https://personalbox.vercel.app/assets/img/logo.svg"
+      "url": "https://personalbox.zynotes.cn/",
+      "logo": "https://personalbox.zynotes.cn/assets/img/logo.svg"
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://personalbox.vercel.app/" },
-        { "@type": "ListItem", "position": 2, "name": "部署", "item": "https://personalbox.vercel.app/deploy" }
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://personalbox.zynotes.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "部署", "item": "https://personalbox.zynotes.cn/deploy" }
       ]
     },
     {
       "@type": "HowTo",
-      "@id": "https://personalbox.vercel.app/deploy#howto",
+      "@id": "https://personalbox.zynotes.cn/deploy#howto",
       "name": "如何用 Docker 部署物品盒 PersonalBox",
       "description": "在 Linux 服务器、NAS 或树莓派上，用 Docker 一条命令部署物品盒，设置访问密码，挂载数据目录并通过反向代理启用 HTTPS。",
       "inLanguage": "zh-CN",
@@ -63,11 +63,11 @@
       ],
       "tool": [{ "@type": "HowToTool", "name": "Docker" }, { "@type": "HowToTool", "name": "可选：Caddy / Nginx 反向代理" }],
       "step": [
-        { "@type": "HowToStep", "position": 1, "name": "准备 Docker 与目录", "text": "确认 docker 与 docker compose 可用，规划一个持久化数据目录或命名卷。", "url": "https://personalbox.vercel.app/deploy#prepare" },
-        { "@type": "HowToStep", "position": 2, "name": "启动容器", "text": "运行 docker run 或 docker compose，设置 APP_PASSWORD 与 APP_SECRET，并把 /data 挂载到持久化存储。", "url": "https://personalbox.vercel.app/deploy#run" },
-        { "@type": "HowToStep", "position": 3, "name": "验证并登录", "text": "访问 http://服务器IP:8080，使用密码登录；可用 /api/health 检查服务状态。", "url": "https://personalbox.vercel.app/deploy#verify" },
-        { "@type": "HowToStep", "position": 4, "name": "配置 HTTPS（可选）", "text": "将其放在 Caddy、Nginx 或 Traefik 之后，只在内网或 VPN 暴露。", "url": "https://personalbox.vercel.app/deploy#proxy" },
-        { "@type": "HowToStep", "position": 5, "name": "设置备份", "text": "定期拷贝 /data 目录或命名卷，包含 SQLite 数据库与 photos 图片。", "url": "https://personalbox.vercel.app/deploy#backup" }
+        { "@type": "HowToStep", "position": 1, "name": "准备 Docker 与目录", "text": "确认 docker 与 docker compose 可用，规划一个持久化数据目录或命名卷。", "url": "https://personalbox.zynotes.cn/deploy#prepare" },
+        { "@type": "HowToStep", "position": 2, "name": "启动容器", "text": "运行 docker run 或 docker compose，设置 APP_PASSWORD 与 APP_SECRET，并把 /data 挂载到持久化存储。", "url": "https://personalbox.zynotes.cn/deploy#run" },
+        { "@type": "HowToStep", "position": 3, "name": "验证并登录", "text": "访问 http://服务器IP:8080，使用密码登录；可用 /api/health 检查服务状态。", "url": "https://personalbox.zynotes.cn/deploy#verify" },
+        { "@type": "HowToStep", "position": 4, "name": "配置 HTTPS（可选）", "text": "将其放在 Caddy、Nginx 或 Traefik 之后，只在内网或 VPN 暴露。", "url": "https://personalbox.zynotes.cn/deploy#proxy" },
+        { "@type": "HowToStep", "position": 5, "name": "设置备份", "text": "定期拷贝 /data 目录或命名卷，包含 SQLite 数据库与 photos 图片。", "url": "https://personalbox.zynotes.cn/deploy#backup" }
       ]
     }
   ]
